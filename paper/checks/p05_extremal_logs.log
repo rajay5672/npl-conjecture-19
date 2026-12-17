@@ -1,0 +1,50 @@
+  [OK]   p06 log ends with ALL OK
+== logs: internal consistency
+  [OK]   dfs_6: levels sum to 1, max edges 6 = formula, G_k optimal, 0 iff-failures
+  [OK]   n=6: p06 (no SAT) reproduces level counts [1]..., 0 extension tests, maxima 1/1
+  [OK]   dfs_10: levels sum to 11, max edges 12 = formula, G_k optimal, 0 iff-failures
+  [OK]   n=10: p06 (no SAT) reproduces level counts [1, 5, 5]..., 21 extension tests, maxima 5/1
+  [OK]   dfs_14: levels sum to 281, max edges 19 = formula, G_k optimal, 0 iff-failures
+  [OK]   n=14: p06 (no SAT) reproduces level counts [1, 14, 63, 112]..., 871 extension tests, maxima 14/1
+  [OK]   dfs_18: levels sum to 12523, max edges 27 = formula, G_k optimal, 0 iff-failures
+  [OK]   n=18: p06 (no SAT) reproduces level counts [1, 27, 261, 1194]..., 47597 extension tests, maxima 36/2
+  [OK]   dfs_22: levels sum to 922945, max edges 36 = formula, G_k optimal, 0 iff-failures
+  [OK]   n=22: p06 (no SAT) reproduces level counts [1, 44, 726, 6050]..., 3857175 extension tests, maxima 88/3
+  [OK]   dfs_par_18: same counts, 3.2 s on 4 workers
+  [OK]   dfs_22 used 8 workers
+  [OK]   cegar_10: 5 good chords, max |S| = 2 = (k-1)(k+2)/2, witness gamma_t = 6, labellings = iterations - 1
+  [OK]      re-check of the witness: 2 distinct good chords, tau_E = tau_O = 3, so gamma_t = 6
+  [OK]   cegar_14: 14 good chords, max |S| = 5 = (k-1)(k+2)/2, witness gamma_t = 8, labellings = iterations - 1
+  [OK]      re-check of the witness: 5 distinct good chords, tau_E = tau_O = 4, so gamma_t = 8
+  [OK]   cegar_18: 27 good chords, max |S| = 9 = (k-1)(k+2)/2, witness gamma_t = 10, labellings = iterations - 1
+  [OK]      re-check of the witness: 9 distinct good chords, tau_E = tau_O = 5, so gamma_t = 10
+  [OK]   cegar_22: 44 good chords, max |S| = 14 = (k-1)(k+2)/2, witness gamma_t = 12, labellings = iterations - 1
+  [OK]      re-check of the witness: 14 distinct good chords, tau_E = tau_O = 6, so gamma_t = 12
+  [OK]   cegar_26: 65 good chords, max |S| = 20 = (k-1)(k+2)/2, witness gamma_t = 14, labellings = iterations - 1
+  [OK]      re-check of the witness: 20 distinct good chords, tau_E = tau_O = 7, so gamma_t = 14
+  [OK]   cegar_30: 90 good chords, max |S| = 27 = (k-1)(k+2)/2, witness gamma_t = 16, labellings = iterations - 1
+  [OK]      re-check of the witness: 27 distinct good chords, no k = 7 vertices of one class dominate the other (gamma_t = 16)
+  [OK]   cegar_34: 119 good chords, max |S| = 35 = (k-1)(k+2)/2, witness gamma_t = 18, labellings = iterations - 1
+  [OK]      re-check of the witness: 35 distinct good chords, no k = 8 vertices of one class dominate the other (gamma_t = 18)
+  [OK]   n=10: dominator rows 10 agree in CEGAR, F and p06 logs
+  [OK]   n=14: dominator rows 56 agree in CEGAR, F and p06 logs
+  [OK]   n=18: dominator rows 234 agree in CEGAR, F and p06 logs
+  [OK]   n=22: dominator rows 902 agree in CEGAR, F and p06 logs
+  [OK]   cert_22: 3000 random sets outside Omega all certified; Glucose: |S| >= 15 UNSAT, |S| >= 14 SAT
+  [OK]   cert_26: 3000 random sets outside Omega all certified; Glucose: |S| >= 21 UNSAT, |S| >= 20 SAT
+  [OK]   cert_30: 3000 random sets outside Omega all certified; Glucose: |S| >= 28 UNSAT, |S| >= 27 SAT
+  [OK]   F-family: 1, 3, 27, 220 sets up to symmetry, none non-NP; maxima = formula; witnesses gamma_t = n/2+1; G_k optimal
+  [OK]   F-family optimal-set counts agree with DFS
+== main.tex tables
+  [OK]   Table family: 8 rows match G_k edge counts and n+n/3
+  [OK]   Table extremal: every row agrees with the logs, and the method column lists exactly the runs that exist
+  [OK]   Table dfs: counts, SAT calls, maxima and times agree with dfs_*.log and p06
+  [OK]   Table cegar: rows, iterations, labellings, times and maxima agree with cegar_*.log
+== statements in the text
+  [OK]   text: F-family 1, 3, 27, 220
+  [OK]   text: 3000 random sets
+  [OK]   text: Glucose re-checks for 22, 26, 30 only; none for 34
+  [OK]   Remark 5.1: 11 non-NP chord sets for n = 10, at most 12 edges
+  [OK]   text: n = 18 with 4 processes 3.2 s
+  [OK]   text: no run found a non-NP set with gamma_t <= n/2
+ALL OK

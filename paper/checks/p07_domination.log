@@ -1,0 +1,11 @@
+== (1) Lemma 2.8 versus brute force
+  [OK]   n=10: 32 chord sets, criterion == brute force for all
+  [OK]   n=14: 3470 chord sets, criterion == brute force for all
+  [OK]   n=18: 500 chord sets, criterion == brute force for all
+== (2) gamma_t of cycles
+  [OK]   gamma_t(C_n) = floor(n/2)+ceil(n/4)-floor(n/4): n/2+1 (n=2 mod 4), n/2 (n=0 mod 4), ceil(n/2) (n odd), 3<=n<=24
+== (3) C_5
+  [OK]   C_5 has the NPL (3,1,4,2,5) and gamma_t(C_5) = 3 > 5/2
+== (4) coordinates
+  [OK]   k = 1..25: candidate edges <-> offset beta-alpha in {0..k} (offset t <-> forward length 4t+1; 0, k = cycle edges); G_k as described
+ALL OK

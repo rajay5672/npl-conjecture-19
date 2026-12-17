@@ -1,0 +1,44 @@
+== (1) verbatim blocks
+  3 verbatim blocks in main.tex
+  [OK]   'IsNPLabelling' occurs (up to whitespace) in ['npl_conj19_full_proof.lean', 'conjecture_extremal_statement.lean']
+  [OK]   'IsNeighborhoodPrime' occurs (up to whitespace) in ['npl_conj19_full_proof.lean', 'conjecture_extremal_statement.lean']
+  [OK]   'IsHamiltonianOrder' occurs (up to whitespace) in ['npl_conj19_full_proof.lean', 'conjecture_extremal_statement.lean']
+  [OK]   'Gk' occurs (up to whitespace) in ['npl_conj19_full_proof.lean']
+  [OK]   '(k' occurs (up to whitespace) in ['npl_conj19_full_proof.lean']
+  [OK]   'Gk_not_neighborhoodPrime' occurs (up to whitespace) in ['npl_conj19_full_proof.lean']
+  [OK]   'Gk_hamiltonian_and_edge_count' occurs (up to whitespace) in ['npl_conj19_full_proof.lean']
+  [OK]   'npl_conj19_false' occurs (up to whitespace) in ['npl_conj19_full_proof.lean']
+  [OK]   'npl_extremal_upper' occurs (up to whitespace) in ['conjecture_extremal_statement.lean']
+  [OK]   9 Lean items quoted (4 definitions, 1 instance, 3 theorems, 1 conjecture): 9
+== (2) definitions identical across the two files
+  [OK]   all five definitions found in npl_conj19_full_proof.lean
+  [OK]   conjecture_extremal_statement.lean defines IsNPLabelling, IsNeighborhoodPrime, IsHamiltonianOrder, identical to the proof file
+== (3) contents of the Lean files
+  [OK]   proof file: no sorry / native_decide / admit / axiom
+  [OK]   proof file: exactly one set_option, maxHeartbeats 1000000
+  [OK]   the set_option is inside section NPL_Gk_not_np
+  [OK]   the three main theorems are in the proof file
+  [OK]   the published proof file has no #print axioms lines (they were appended to a copy, see p09)
+  [OK]   helper lemmas named in Remark 4.2 exist
+  [OK]   _U / _W use Nat.find and Nat.findGreatest
+  [OK]   the not-NP proof works with Even (f u).val, i.e. odd labels
+  [OK]   conjecture_extremal_statement.lean contains sorry and is marked as an open conjecture, not proved
+== (4) recorded results of the Lean run
+  [OK]   VERIFICATION.txt and p09: Gk_not_neighborhoodPrime axioms
+  [OK]   VERIFICATION.txt and p09: Gk_hamiltonian_and_edge_count axioms
+  [OK]   VERIFICATION.txt and p09: npl_conj19_false axioms
+  [OK]   VERIFICATION.txt and p09 record the SHA-256 of the current proof file (322985418795c2eb...)
+  [OK]   p09: exit 0, no errors, no 'declaration uses sorry'
+  [OK]   main.tex states 29 warnings and wall time 316 s, as in p09
+  [OK]   VERIFICATION.txt states 29 warnings
+== (5) Lean #eval tests of the definitions (verify/lean_tests.log)
+  [OK]   NP: C3 C4 C5 C6 C7 P4 K2 G1 = T T T F T T T F
+  [OK]   IsHamiltonianOrder: P4 C5 C6 G1 K2 C1 = F T T T T F
+  [OK]   neighbour lists of Gk 2 = Python G_2
+  [OK]   degrees of Gk 3 = Python G_3
+  [OK]   edge counts of Gk k, k = 2..5
+  [OK]   identity order Hamiltonian for Gk 2, Gk 3; no 5 / 7 vertex TDS; C8 control
+== (6) toolchain and Mathlib revision
+  lean/lean-toolchain: leanprover/lean4:v4.33.1; lean/lakefile.toml mathlib rev: 0df444a360eaa60ab8c11dca51a86af692955474
+  [OK]   main.tex and VERIFICATION.txt state the toolchain and Mathlib commit of lean/
+ALL OK

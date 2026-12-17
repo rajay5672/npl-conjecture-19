@@ -1,0 +1,83 @@
+Lean verification record for npl_conj19_full_proof.lean
+=======================================================
+
+File checked
+  npl_conj19_full_proof.lean (646 lines, UTF-8, LF line endings)
+  SHA-256: 322985418795c2eb6fda29a99dc3bfc980ff9f30ed96beae964af5b1b38caba6
+
+Versions
+  Lean (from `lake env lean --version`):
+    Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+  Toolchain (lean-toolchain):  leanprover/lean4:v4.33.1
+  Mathlib commit (lake-manifest.json of the Lean project used for the check):
+    0df444a360eaa60ab8c11dca51a86af692955474   (input revision: v4.33.1)
+
+Date and time
+  2026-12-17 01:29Z to 01:34Z (UTC).
+  Compile time (wall clock, `lake env lean` only): 315.6 s
+  Machine: a desktop PC (Windows 11, 16 GB RAM).
+
+How it was checked
+  A temporary copy of the file was made with these three lines appended at the end, and the copy
+  was compiled with `lake env lean <copy>` inside a Lean project pinned to the toolchain and
+  Mathlib commit above:
+
+    #print axioms Gk_not_neighborhoodPrime
+    #print axioms Gk_hamiltonian_and_edge_count
+    #print axioms npl_conj19_false
+
+  The copy is byte-for-byte the published file followed by those three lines, so the line numbers
+  in the compiler output are the same as in the published file.
+
+Result
+  Exit code 0. No errors. No "declaration uses `sorry`" warning.
+  29 warnings, all from style linters (unused simp arguments, unreachable or unused tactics,
+  `<;>` where `;` would do, and one deprecated lemma name `Fin.coe_cast`). None of them affects
+  what is proved. The full compiler output is in ../paper/checks/p09_lean_recheck.log.
+
+  The file contains no `sorry`, no `admit`, no `native_decide` and no `axiom` declarations.
+  One section (`NPL_Gk_not_np`) sets `maxHeartbeats 1000000`; this only gives Lean more time.
+
+Exact #print axioms output
+'Gk_not_neighborhoodPrime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gk_hamiltonian_and_edge_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'npl_conj19_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+  These are the three standard axioms of Lean and Mathlib (propositional extensionality, the axiom
+  of choice, and quotient soundness). No other axioms are used.
+
+Main theorems (statements as in the file)
+  theorem Gk_not_neighborhoodPrime (k : ℕ) (hk : 2 ≤ k) : ¬ IsNeighborhoodPrime (Gk k)
+
+  theorem Gk_hamiltonian_and_edge_count (k : ℕ) (hk : 3 ≤ k) :
+      IsHamiltonianOrder (Gk k) ∧
+        2 * (Gk k).edgeFinset.card = 2 * (4 * k + 2) + (k - 1) * (k + 2)
+
+  theorem npl_conj19_false (k : ℕ) (hk : 3 ≤ k) :
+      ∃ (G : SimpleGraph (Fin (4 * k + 2))) (_ : DecidableRel G.Adj),
+        IsHamiltonianOrder G ∧ 4 * (4 * k + 2) < 3 * G.edgeFinset.card ∧
+          ¬ IsNeighborhoodPrime G
+
+What the kernel check does and does not cover
+  The kernel checks that these theorems follow from the definitions in the file. Whether the
+  definitions (IsNPLabelling, IsNeighborhoodPrime, IsHamiltonianOrder, Gk) mean what the paper
+  says is a matter for the reader; Section 6 of ../paper/main.tex explains the match.
+  IsHamiltonianOrder agrees with the usual notion of a Hamiltonian graph for n >= 3 (here n >= 14);
+  this equivalence is argued in the paper, not proved in Lean.
+
+Earlier checks
+  The same proofs (identical code; only comments differ, and the earlier file also contained the
+  three #print axioms lines) were checked twice before on 2026-12-16 with the same toolchain and
+  Mathlib commit, with the same result: 0 errors, 29 style warnings, the same three axiom lists.
+
+Not proved
+  conjecture_extremal_statement.lean states an OPEN CONJECTURE and ends in `sorry`. It is not part
+  of the proof above. Compiled the same day with the same setup: its only warning is
+  "declaration uses `sorry`".
+
+To reproduce
+  In this directory (needs elan; downloads Mathlib and its prebuilt cache, several GB):
+    lake exe cache get
+    lake env lean npl_conj19_full_proof.lean
+  To print the axioms, append the three #print axioms lines above to a copy of the file and
+  compile the copy the same way.

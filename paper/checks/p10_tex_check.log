@@ -1,0 +1,41 @@
+  [OK]   braces balanced (final depth 0)
+  [OK]   environments nest and close (left open: [])
+  [OK]   $ balanced in every paragraph []
+  [OK]   \( \), \[ \], \left \right counts match
+  [OK]   labels unique, all 41 referenced labels exist (missing: set(), dups: set())
+  labels never referenced (harmless): ['def:Gk', 'def:tds', 'rem:leanproof', 'sec:related']
+  [OK]   14 cited keys == 14 bibitems (cited only: set(), never cited: set())
+  [OK]   no non-ASCII characters outside verbatim blocks []
+  [OK]   non-ASCII characters in verbatim ['¬ 0xac', 'σ 0x3c3', 'ℕ 0x2115', '→ 0x2192', '∀ 0x2200', '∃ 0x2203', '∧ 0x2227', '∨ 0x2228', '≃ 0x2243', '≤ 0x2264', '⟨ 0x27e8', '⟩ 0x27e9'] are all declared (undeclared: [])
+  [OK]   longest verbatim line has 70 characters (<= 74)
+== numbering of theorem-like environments (shared counter, reset by section)
+  conjecture 1.1  conj:AFH
+  theorem 1.2  thm:main
+  definition 2.1  def:tds
+  theorem 2.2  thm:AFH1
+  lemma 2.3  lem:AFH3
+  lemma 2.4  lem:AFH4
+  lemma 2.5  lem:addedge
+  lemma 2.6  lem:parity
+  lemma 2.7  lem:reduction
+  lemma 2.8  lem:criterion
+  corollary 2.9  cor:certificate
+  definition 3.1  def:Gk
+  lemma 3.2  lem:nbhd
+  proposition 3.3  prop:Gk
+  remark 3.4  rem:reflection
+  theorem 4.1  thm:notNP
+  remark 4.2  rem:leanproof
+  remark 5.1  rem:small
+  proposition 5.2  prop:AFH17
+  compresult 7.1  comp:extremal
+  compresult 7.2  comp:gammat
+  question 7.3  q:gammat
+  remark 7.4  rem:conj29
+  conjecture 7.5  conj:extremal
+  remark 7.6  rem:leanconj
+  remark 7.7  rem:coords
+  tables in order: ['tab:family', 'tab:extremal', 'tab:dfs', 'tab:cegar']
+  TODO markers: 17
+  source: 63114 characters, ~7089 words; rough estimate 16 pages of text in amsart 11pt plus tables and code
+ALL OK

@@ -1,0 +1,3 @@
+n=26 k=6: good chords=65, dominator rows=3406; CEGAR iterations=185, labellings used=184, non-NP sets with gamma_t<=n/2 found=0  [1.5s]
+   MaxSAT: max |S| with gamma_t > n/2 = 20 -> max edges = 46; formula n+(n^2-36)/32 = 46; witness gamma_t=14 SAT-NP=False  [0.2s]
+   witness: [(1, 6), (1, 10), (1, 14), (1, 18), (1, 22), (2, 19), (2, 23), (5, 10), (5, 14), (5, 18), (6, 19), (6, 23), (9, 14), (9, 18), (10, 15), (10, 19), (10, 23), (14, 19), (14, 23), (18, 23)]

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+verify/test.lean
+verify/cegar_labs_*.json
+paper/sources/
+*.aux
+*.log.tmp

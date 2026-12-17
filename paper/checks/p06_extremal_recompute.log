@@ -1,0 +1,25 @@
+== p06: pure-Python recomputation (parity certificates for non-NP, verified labellings for NP)
+  n=6 k=1: good chords=0, rows=0, |Omega| by size=[1], |Omega|=1, extension tests=0, local searches=0, labellings in pool=0  [0.0s]
+     max chords=0, max edges=6, formula n+(n^2-36)/32=6, maximum sets: 1 labelled, 1 up to rotation/reflection, G_k among them: True
+       []
+  [OK]   n=6: (candidate chords, non-NP sets, max chords, max sets labelled, up to symmetry) = (0, 1, 0, 1, 1); G_k optimal
+  n=10 k=2: good chords=5, rows=10, |Omega| by size=[1, 5, 5], |Omega|=11, extension tests=21, local searches=5, labellings in pool=5  [0.0s]
+     max chords=2, max edges=12, formula n+(n^2-36)/32=12, maximum sets: 5 labelled, 1 up to rotation/reflection, G_k among them: True
+       [(0, 5), (1, 6)]
+  [OK]   n=10: (candidate chords, non-NP sets, max chords, max sets labelled, up to symmetry) = (5, 11, 2, 5, 1); G_k optimal
+  n=14 k=3: good chords=14, rows=56, |Omega| by size=[1, 14, 63, 112, 77, 14], |Omega|=281, extension tests=871, local searches=24, labellings in pool=24  [0.0s]
+     max chords=5, max edges=19, formula n+(n^2-36)/32=19, maximum sets: 14 labelled, 1 up to rotation/reflection, G_k among them: True
+       [(0, 5), (0, 9), (1, 6), (1, 10), (5, 10)]
+  [OK]   n=14: (candidate chords, non-NP sets, max chords, max sets labelled, up to symmetry) = (14, 281, 5, 14, 1); G_k optimal
+  n=18 k=4: good chords=27, rows=234, |Omega| by size=[1, 27, 261, 1194, 2871, 3807, 2832, 1197, 297, 36], |Omega|=12523, extension tests=47597, local searches=57, labellings in pool=57  [1.1s]
+     max chords=9, max edges=27, formula n+(n^2-36)/32=27, maximum sets: 36 labelled, 2 up to rotation/reflection, G_k among them: True
+       [(0, 5), (0, 9), (0, 13), (1, 6), (1, 10), (1, 14), (5, 10), (5, 14), (9, 14)]
+       [(0, 5), (0, 9), (0, 13), (1, 10), (1, 14), (4, 9), (5, 10), (5, 14), (9, 14)]
+  [OK]   n=18: (candidate chords, non-NP sets, max chords, max sets labelled, up to symmetry) = (27, 12523, 9, 36, 2); G_k optimal
+  n=22 k=5: good chords=44, rows=902, |Omega| by size=[1, 44, 726, 6050, 28897, 85118, 162833, 211332, 194315, 131978, 67727, 25806, 6886, 1144, 88], |Omega|=922945, extension tests=3857175, local searches=119, labellings in pool=119  [145.9s]
+     max chords=14, max edges=36, formula n+(n^2-36)/32=36, maximum sets: 88 labelled, 3 up to rotation/reflection, G_k among them: True
+       [(0, 5), (0, 9), (0, 13), (0, 17), (1, 6), (1, 10), (1, 14), (1, 18), (5, 10), (5, 14), (5, 18), (9, 14), (9, 18), (13, 18)]
+       [(0, 5), (0, 9), (0, 13), (0, 17), (1, 10), (1, 14), (1, 18), (4, 9), (5, 10), (5, 14), (5, 18), (9, 14), (9, 18), (13, 18)]
+       [(0, 5), (0, 9), (0, 13), (0, 17), (1, 14), (1, 18), (4, 9), (4, 13), (5, 10), (5, 14), (5, 18), (9, 14), (9, 18), (13, 18)]
+  [OK]   n=22: (candidate chords, non-NP sets, max chords, max sets labelled, up to symmetry) = (44, 922945, 14, 88, 3); G_k optimal
+ALL OK

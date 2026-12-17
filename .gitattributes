@@ -1,0 +1,4 @@
+# Keep LF line endings in every checkout, so that the SHA-256 of lean/npl_conj19_full_proof.lean
+# recorded in lean/VERIFICATION.txt matches on every operating system.
+* text=auto eol=lf
+*.pdf binary

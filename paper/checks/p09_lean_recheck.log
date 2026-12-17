@@ -1,0 +1,130 @@
+# p09: Lean re-check of lean/npl_conj19_full_proof.lean (the published file)
+# compiled file: npl_conj19_full_proof_axioms.lean = a temporary copy of lean/npl_conj19_full_proof.lean
+#   with three '#print axioms' lines appended at the end (line numbers below match the published file)
+# command: lake env lean npl_conj19_full_proof_axioms.lean  (Lean project pinned to Mathlib 0df444a360eaa60ab8c11dca51a86af692955474)
+# lean --version: Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+# toolchain: leanprover/lean4:v4.33.1; start: 2026-12-17T01:29Z
+# sha256 of npl_conj19_full_proof.lean: 322985418795c2eb6fda29a99dc3bfc980ff9f30ed96beae964af5b1b38caba6
+npl_conj19_full_proof_axioms.lean:178:19: warning: This simp argument is unused:
+  Fin.val_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only at hu
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+npl_conj19_full_proof_axioms.lean:187:19: warning: This simp argument is unused:
+  Fin.val_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only at hu
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+npl_conj19_full_proof_axioms.lean:200:19: warning: This simp argument is unused:
+  Fin.val_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only at hu
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+npl_conj19_full_proof_axioms.lean:208:19: warning: This simp argument is unused:
+  Fin.val_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only at hu
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+npl_conj19_full_proof_axioms.lean:216:19: warning: This simp argument is unused:
+  Fin.val_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only at hu
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+npl_conj19_full_proof_axioms.lean:233:19: warning: This simp argument is unused:
+  Fin.val_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only at hu
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+npl_conj19_full_proof_axioms.lean:245:19: warning: This simp argument is unused:
+  Fin.val_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only at hu
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+npl_conj19_full_proof_axioms.lean:351:22: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+npl_conj19_full_proof_axioms.lean:414:34: warning: `Fin.coe_cast` has been deprecated: Use `Fin.val_cast` instead
+npl_conj19_full_proof_axioms.lean:414:48: warning: This simp argument is unused:
+  Fin.val_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [finCongr_apply, Fin.coe_cast, Fintype.card_fin]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+npl_conj19_full_proof_axioms.lean:415:6: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+npl_conj19_full_proof_axioms.lean:416:6: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+npl_conj19_full_proof_axioms.lean:414:79: warning: Unused tactic linter: `done` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+npl_conj19_full_proof_axioms.lean:415:6: warning: Unused tactic linter: `(simp [Fintype.card_fin, finCongr_apply]; done)` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+npl_conj19_full_proof_axioms.lean:416:6: warning: Unused tactic linter: `(
+  show ((i.val + 1) % Fintype.card (Fin (4 * k + 2))) = (i.val + 1) % (4 * k + 2)
+  rw [Fintype.card_fin])` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+npl_conj19_full_proof_axioms.lean:533:34: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+npl_conj19_full_proof_axioms.lean:533:56: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+npl_conj19_full_proof_axioms.lean:536:60: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+npl_conj19_full_proof_axioms.lean:536:86: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+npl_conj19_full_proof_axioms.lean:546:30: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+npl_conj19_full_proof_axioms.lean:546:56: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+npl_conj19_full_proof_axioms.lean:551:89: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+npl_conj19_full_proof_axioms.lean:552:44: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+npl_conj19_full_proof_axioms.lean:552:71: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+npl_conj19_full_proof_axioms.lean:553:30: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+npl_conj19_full_proof_axioms.lean:553:56: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+npl_conj19_full_proof_axioms.lean:533:34: warning: Unused tactic linter: `omega` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+npl_conj19_full_proof_axioms.lean:610:12: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+npl_conj19_full_proof_axioms.lean:610:2: warning: Unused tactic linter: `all_goals omega` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'Gk_not_neighborhoodPrime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gk_hamiltonian_and_edge_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'npl_conj19_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+# exit code: 0; wall time: 316 s; 29 warnings, 0 errors; end: 2026-12-17T01:34Z

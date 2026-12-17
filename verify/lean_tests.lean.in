@@ -1,0 +1,48 @@
+
+/-! ## Tests (not part of the research file) -/
+
+def testCycle (n : ℕ) : SimpleGraph (Fin n) :=
+  SimpleGraph.fromRel fun a b => (a.val + 1) % n = b.val
+instance (n : ℕ) : DecidableRel (testCycle n).Adj := fun a b =>
+  decidable_of_iff' _ (SimpleGraph.fromRel_adj _ a b)
+def testPath4 : SimpleGraph (Fin 4) := SimpleGraph.fromRel fun a b => a.val + 1 = b.val
+instance : DecidableRel testPath4.Adj := fun a b =>
+  decidable_of_iff' _ (SimpleGraph.fromRel_adj _ a b)
+
+instance decNP {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] :
+    Decidable (IsNeighborhoodPrime G) := by
+  unfold IsNeighborhoodPrime IsNPLabelling; infer_instance
+instance decHam {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] :
+    Decidable (IsHamiltonianOrder G) := by
+  unfold IsHamiltonianOrder; infer_instance
+
+-- NP definition: expected C3 T, C4 T, C5 T, C6 F, C7 T, P4 T, K2(=C2) T, Gk 1 (= C6) F
+#eval [decide (IsNeighborhoodPrime (testCycle 3)), decide (IsNeighborhoodPrime (testCycle 4)),
+  decide (IsNeighborhoodPrime (testCycle 5)), decide (IsNeighborhoodPrime (testCycle 6)),
+  decide (IsNeighborhoodPrime (testCycle 7)), decide (IsNeighborhoodPrime testPath4),
+  decide (IsNeighborhoodPrime (testCycle 2)), decide (IsNeighborhoodPrime (Gk 1))]
+-- Ham definition: expected P4 F, C5 T, C6 T, Gk 1 T, C2 T (K2 counts), C1 F
+#eval [decide (IsHamiltonianOrder testPath4), decide (IsHamiltonianOrder (testCycle 5)),
+  decide (IsHamiltonianOrder (testCycle 6)), decide (IsHamiltonianOrder (Gk 1)),
+  decide (IsHamiltonianOrder (testCycle 2)), decide (IsHamiltonianOrder (testCycle 1))]
+-- Gk: Python: Gk2 nbrs [[1,5,9],[0,2,6],[1,3],[2,4],[3,5],[0,4,6],[1,5,7],[6,8],[7,9],[0,8]]
+#eval (List.finRange 10).map fun v => (List.finRange 10).filter fun u => (Gk 2).Adj v u
+-- Python: Gk3 degs [4,4,2,2,2,4,3,2,2,3,4,2,2,2]
+#eval (List.finRange 14).map fun v => (Gk 3).degree v
+-- Python: edges 12, 19, 27, 36 for k = 2..5 (formula n + (k-1)(k+2)/2)
+#eval [(Gk 2).edgeFinset.card, (Gk 3).edgeFinset.card, (Gk 4).edgeFinset.card, (Gk 5).edgeFinset.card]
+#eval (List.range 6).map fun k => 2 * (4 * k + 2) + (k - 1) * (k + 2)
+-- identity order is Hamiltonian for Gk 2, Gk 3 (expected true, true)
+#eval [decide (∀ i : Fin 10, (Gk 2).Adj i ⟨(i.val + 1) % 10, Nat.mod_lt _ i.pos⟩),
+  decide (∀ i : Fin 14, (Gk 3).Adj i ⟨(i.val + 1) % 14, Nat.mod_lt _ i.pos⟩)]
+-- no set of n/2 vertices meets every neighbourhood (gamma_t > n/2): expected true, true
+#eval decide (∀ T : Finset (Fin 10), T.card = 5 → ∃ v, ∀ u ∈ (Gk 2).neighborFinset v, u ∉ T)
+#eval decide (∀ T : Finset (Fin 14), T.card = 7 → ∃ v, ∀ u ∈ (Gk 3).neighborFinset v, u ∉ T)
+-- sanity of that test on a graph that does have such a set: C8 (n = 0 mod 4), expected false
+#eval decide (∀ T : Finset (Fin 8), T.card = 4 → ∃ v, ∀ u ∈ (testCycle 8).neighborFinset v, u ∉ T)
+
+-- kernel `decide` on small facts
+example : (Gk 2).Adj 0 5 ∧ (Gk 2).Adj 1 6 ∧ (Gk 2).Adj 9 0 ∧ ¬ (Gk 2).Adj 0 4 ∧ ¬ (Gk 2).Adj 2 7 := by
+  decide
+example : (Gk 2).degree 0 = 3 ∧ (Gk 2).degree 2 = 2 := by decide
+example : IsHamiltonianOrder (Gk 2) := ⟨finCongr (Fintype.card_fin _).symm |>.symm, by decide⟩

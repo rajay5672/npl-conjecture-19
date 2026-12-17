@@ -1,0 +1,8 @@
+k=1 n=6 |E|=6 (formula 6) leanDefMatches=True chordsAll1mod4=True bipartite=True gamma_t=4 > n/2=3: True  3|E|>4n: False  bruteforce_oddset_TDS_exists=False  SAT_NP=False  backtrack_NP=False  gamma_t_general=4  [0.0s]
+k=2 n=10 |E|=12 (formula 12) leanDefMatches=True chordsAll1mod4=True bipartite=True gamma_t=6 > n/2=5: True  3|E|>4n: False  bruteforce_oddset_TDS_exists=False  SAT_NP=False  backtrack_NP=False  gamma_t_general=6  [0.1s]
+k=3 n=14 |E|=19 (formula 19) leanDefMatches=True chordsAll1mod4=True bipartite=True gamma_t=8 > n/2=7: True  3|E|>4n: True  bruteforce_oddset_TDS_exists=False  SAT_NP=False  backtrack_NP=False  gamma_t_general=8  [132.0s]
+k=4 n=18 |E|=27 (formula 27) leanDefMatches=True chordsAll1mod4=True bipartite=True gamma_t=10 > n/2=9: True  3|E|>4n: True  bruteforce_oddset_TDS_exists=False  SAT_NP=False  [0.0s]
+k=5 n=22 |E|=36 (formula 36) leanDefMatches=True chordsAll1mod4=True bipartite=True gamma_t=12 > n/2=11: True  3|E|>4n: True  bruteforce_oddset_TDS_exists=False  SAT_NP=False  [0.9s]
+k=6 n=26 |E|=46 (formula 46) leanDefMatches=True chordsAll1mod4=True bipartite=True gamma_t=14 > n/2=13: True  3|E|>4n: True  SAT_NP=False  [0.0s]
+k=7 n=30 |E|=57 (formula 57) leanDefMatches=True chordsAll1mod4=True bipartite=True gamma_t=16 > n/2=15: True  3|E|>4n: True  SAT_NP=False  [0.0s]
+k=8 n=34 |E|=69 (formula 69) leanDefMatches=True chordsAll1mod4=True bipartite=True gamma_t=18 > n/2=17: True  3|E|>4n: True  [0.0s]

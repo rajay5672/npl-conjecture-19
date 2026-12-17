@@ -1,0 +1,41 @@
+== p01: structure of G_k, k = 1..40
+  [OK]   chord description == mirror of the Lean relation (fromRel)
+  [OK]   chords distinct, not cycle edges, families A and B disjoint, all forward lengths = 1 mod 4 in [5, n-5]
+  [OK]   neighbourhood formulas (a)-(g) of Lemma 3.2, and the seven families partition V
+  [OK]   degrees: deg0 = deg1 = k+1, deg(4i+1) = k+2-i (1<=i<=k-1), deg(4j+2) = j+2, else 2; min degree >= 2
+  [OK]   |E| = n + (k-1) + k(k-1)/2 = n + (k-1)(k+2)/2 = n + (n^2-36)/32
+  [OK]   identity order 0,1,...,n-1 is a Hamiltonian cycle
+  [OK]   every edge joins an even and an odd vertex
+  [OK]   v -> 1-v (mod n) is an automorphism exchanging even and odd vertices
+== edge count versus n + n/3
+  [OK]   3|E(G_k)| > 4n exactly for k >= 3 (k = 1..2000)
+  3k^2 - 5k - 10 for k = 1..6: [-12, -8, 2, 18, 40, 68]
+  [OK]   values -12, -8, 2, 18, 40, 68
+  [OK]   (k-1)(k+2) is even, so |E| is an integer
+  table (k, n, |E(G_k)|, n + n/3, n + n/3 as fraction, exceeds?):
+   k=1 n=6 |E|=6 n+n/3=8.00 (8) exceeds=False
+   k=2 n=10 |E|=12 n+n/3=13.33 (40/3) exceeds=False
+   k=3 n=14 |E|=19 n+n/3=18.67 (56/3) exceeds=True
+   k=4 n=18 |E|=27 n+n/3=24.00 (24) exceeds=True
+   k=5 n=22 |E|=36 n+n/3=29.33 (88/3) exceeds=True
+   k=6 n=26 |E|=46 n+n/3=34.67 (104/3) exceeds=True
+   k=7 n=30 |E|=57 n+n/3=40.00 (40) exceeds=True
+   k=8 n=34 |E|=69 n+n/3=45.33 (136/3) exceeds=True
+  [OK]   edge counts 6, 12, 19, 27, 36, 46, 57, 69 for k = 1..8
+  [OK]   n + n/3 = 56/3 (n = 14), 24 (n = 18)
+== G_3 (n = 14) and G_4 (n = 18) in detail
+  G_3 chords: [(0, 5), (0, 9), (1, 6), (1, 10), (5, 10)]
+  [OK]   G_3 chords {0,5},{0,9},{1,6},{1,10},{5,10}
+  N(0) = [1, 5, 9, 13]
+  N(1) = [0, 2, 6, 10]
+  N(5) = [0, 4, 6, 10]
+  N(6) = [1, 5, 7]
+  N(9) = [0, 8, 10]
+  N(10) = [1, 5, 9, 11]
+  degrees of G_3: [4, 4, 2, 2, 2, 4, 3, 2, 2, 3, 4, 2, 2, 2]
+  G_4 chords: [(0, 5), (0, 9), (0, 13), (1, 6), (1, 10), (1, 14), (5, 10), (5, 14), (9, 14)]  count 9
+  [OK]   G_4 has 9 chords and 27 edges
+  G_2 chords: [(0, 5), (1, 6)]
+  [OK]   G_2 = C_10 + {0,5} + {1,6}
+  [OK]   G_1 = C_6
+ALL OK

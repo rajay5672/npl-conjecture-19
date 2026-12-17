@@ -1,0 +1,1092 @@
+% Repository: https://github.com/rajay5672/npl-conjecture-19 (paper/checks/, verify/, lean/).
+% TODO before submission: add a permanent archive reference (DOI or commit hash).
+% Drafted 2026-12-16. Compiled with Tectonic 0.17.0 (XeLaTeX): `tectonic -X compile main.tex`;
+% The preamble also supports pdfLaTeX (not tested). paper/checks/p10_tex_check.py checks the source
+% without a TeX engine.
+\documentclass[11pt]{amsart}
+\usepackage{amssymb}
+\usepackage{hyperref}
+
+% Unicode characters that occur in the verbatim Lean code of Section 6. \npluni{XXXX}{...} makes
+% the character U+XXXX typeset as the given math symbol, with pdfLaTeX (\DeclareUnicodeCharacter)
+% and with XeLaTeX/Tectonic (the character is made active and defined).
+\usepackage{iftex}
+\ifPDFTeX
+  \newcommand{\npluni}[2]{\DeclareUnicodeCharacter{#1}{#2}}
+\else
+  \newcommand{\npluni}[2]{\begingroup\lccode`\~="#1\relax
+    \lowercase{\endgroup\def~}{#2}\catcode"#1=13\relax}
+\fi
+\npluni{2200}{\ensuremath{\forall}}
+\npluni{2203}{\ensuremath{\exists}}
+\npluni{00AC}{\ensuremath{\neg}}
+\npluni{2227}{\ensuremath{\wedge}}
+\npluni{2228}{\ensuremath{\vee}}
+\npluni{2192}{\ensuremath{\to}}
+\npluni{2243}{\ensuremath{\simeq}}
+\npluni{2264}{\ensuremath{\le}}
+\npluni{2115}{\ensuremath{\mathbb{N}}}
+\npluni{27E8}{\ensuremath{\langle}}
+\npluni{27E9}{\ensuremath{\rangle}}
+\npluni{03C3}{\ensuremath{\sigma}}
+
+% Let TeX use slightly looser lines instead of lines that run into the margin.
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{compresult}[theorem]{Computational result}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\gamt}{\gamma_t}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\chk}[1]{\texttt{#1}}
+
+\title[Dense Hamiltonian graphs that are not neighborhood-prime]{Dense Hamiltonian graphs
+that are not neighborhood-prime:\\ a counterexample to a conjecture of Asplund, Fox and Hamm}
+\author{Rahul Iyengar}
+\date{Draft, December 2026}
+\subjclass[2020]{Primary 05C78; Secondary 05C45, 05C69, 05C35, 68V20}
+\keywords{neighborhood-prime labeling, Hamiltonian graph, total domination, extremal graph
+theory, Lean, formal verification}
+
+\begin{document}
+
+\begin{abstract}
+A neighborhood-prime labeling of a graph $G$ of order $n$ is a bijection
+$f\colon V(G)\to\{1,\dots,n\}$ such that, for every vertex $v$ of degree greater than $1$, the
+labels of the neighbors of $v$ have greatest common divisor $1$. Asplund, Fox and Hamm
+conjectured in 2018 that every Hamiltonian graph with more than $n+n/3$ edges has such a labeling.
+We show that this conjecture is false. For every $k\ge3$ we construct a bipartite Hamiltonian
+graph $G_k$ of order $n=4k+2$ with $n+(n^2-36)/32$ edges, which is more than $n+n/3$, and we prove
+that $G_k$ has no neighborhood-prime labeling. The proof is short: in such a labeling the $2k+1$
+vertices with odd labels would meet every neighborhood, but every set of vertices of $G_k$ that
+meets every neighborhood has at least $2k+2$ elements. The complete statement (for every $k\ge3$:
+Hamiltonicity, the edge count and the nonexistence of a labeling) has also been verified in the
+proof assistant Lean~4 with the Mathlib library. We also note that Proposition~17 of the same
+paper fails as stated for $n=10$, while its proof gives the bound $n+n(n-6)/8$.
+Separately, and only by computer search, we find that for $n\equiv2\pmod4$ and $6\le n\le34$ the
+largest number of edges in a Hamiltonian graph of order $n$ without a neighborhood-prime labeling
+is exactly $n+(n^2-36)/32$, attained by $G_k$, and that in this range a Hamiltonian graph of order
+$n$ has a neighborhood-prime labeling if and only if its total domination number is at most $n/2$.
+For $n\le22$ they were reproduced without a SAT solver; for $26\le n\le34$ they rest on SAT and
+MaxSAT solvers, and for $n=34$ on a single solver run. We conjecture that the edge bound holds for every $n\equiv2\pmod4$.
+\end{abstract}
+
+\maketitle
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+%======================================================================
+
+All graphs are finite and simple. For a vertex $v$ of a graph $G$ we write $N(v)$ for its (open)
+neighborhood and $\deg v=|N(v)|$. A \emph{neighborhood-prime labeling} (NPL) of a graph of order
+$n$ is a bijection $f\colon V(G)\to[n]=\{1,\dots,n\}$ such that
+\[
+\gcd\{f(u): u\in N(v)\}=1\qquad\text{for every vertex $v$ with }\deg v>1 .
+\]
+A graph with an NPL is called \emph{neighborhood-prime} (NP). The notion was introduced by Patel
+and Shrimali \cite{PS15} as a variant of prime labelings, and it was studied systematically by
+Asplund, Fox and Hamm \cite{AFH18}. One of their main results \cite[Theorem~1]{AFH18} is that
+every Hamiltonian graph whose order is not congruent to $2$ modulo $4$ is NP. For orders
+$n\equiv2\pmod4$ this is not true: the cycle $C_n$ itself is not NP \cite{PS15}. Asplund, Fox and
+Hamm proved that a Hamiltonian graph with sufficiently many edges is NP
+\cite[Proposition~17]{AFH18} (see Section~\ref{sec:prop17}) and conjectured that a much weaker
+density condition suffices.
+
+\begin{conjecture}[{\cite[Conjecture~19]{AFH18}}]\label{conj:AFH}
+A Hamiltonian graph with more than $n+\frac{n}{3}$ edges is neighborhood-prime.
+\end{conjecture}
+
+Here $n$ is the order of the graph. Asplund, Fox and Hamm also gave a graph of order $18$ with
+exactly $24=n+n/3$ edges that is Hamiltonian and not NP \cite[Figure~6]{AFH18}; if
+Conjecture~\ref{conj:AFH} held, this example would be sharp.
+
+\subsection{The counterexamples}
+
+For $k\ge1$ let $n=4k+2$ and let $G_k$ be the graph on the vertex set $\ZZ/n\ZZ=\{0,1,\dots,n-1\}$
+whose edges are the $n$ edges $\{v,v+1\}$ of the cycle $0,1,\dots,n-1$ together with the chords
+\begin{equation}\label{eq:chords}
+\{0,\,4i+1\}\ \ (1\le i\le k-1)\qquad\text{and}\qquad \{4i+1,\,4j+2\}\ \ (0\le i<j\le k-1).
+\end{equation}
+For example, $G_1=C_6$, $G_2$ is $C_{10}$ with the chords $\{0,5\}$ and $\{1,6\}$, and $G_3$ is
+$C_{14}$ with the chords $\{0,5\},\{0,9\},\{1,6\},\{1,10\},\{5,10\}$.
+
+\begin{theorem}\label{thm:main}
+For every $k\ge3$ the graph $G_k$ is Hamiltonian, has order $n=4k+2$, has
+\[
+|E(G_k)|=n+\frac{(k-1)(k+2)}{2}=n+\frac{n^2-36}{32}>n+\frac n3
+\]
+edges, and is not neighborhood-prime. In particular, Conjecture~\ref{conj:AFH} is false for every
+order $n\equiv2\pmod 4$ with $n\ge14$.
+\end{theorem}
+
+The number of edges of $G_k$ exceeds $n+n/3$ by about $n^2/32$, so the conjectured linear
+threshold is wrong by more than a constant factor. The smallest counterexample in the family is
+$G_3$, of order $14$ with $19>56/3$ edges; for $n=18$ the graph $G_4$ has $27$ edges, three more
+than the example of \cite[Figure~6]{AFH18}. For orders up to $13$ the conjecture is true
+(Remark~\ref{rem:small}), so $14$ is the smallest order of a counterexample.
+
+The proof of Theorem~\ref{thm:main} is elementary (Sections~\ref{sec:prelim}--\ref{sec:proof}).
+In an NPL every neighborhood of size at least $2$ contains an odd label, so the $\lceil n/2\rceil$
+vertices with odd labels form a \emph{total dominating set}. This parity argument is the one used
+in \cite{AFH18} for their Figure~6. We show that every total dominating set of $G_k$ has at least
+$2k+2=n/2+1$ vertices (Theorem~\ref{thm:notNP}). The whole of Theorem~\ref{thm:main}, for every
+$k\ge3$, has been checked in the proof assistant Lean~4 \cite{MU21} with the Mathlib library
+\cite{Mathlib20}; Section~\ref{sec:lean} describes the formal statement and how its definitions
+match the ones above.
+
+\subsection{Proposition 17 of Asplund, Fox and Hamm}
+
+Proposition~17 of \cite{AFH18} states that a Hamiltonian graph of order $n$ with more than
+$n\lfloor\frac{n-6}{8}\rfloor+n$ edges is NP. For $n=10$ this bound is $10$, but $G_2$ is
+Hamiltonian, has $12$ edges and is not NP. The proof in \cite{AFH18} gives the bound
+$n+n(n-6)/8$, which agrees with the stated one when $n\equiv6\pmod8$ and is larger by $n/2$ when
+$n\equiv2\pmod8$. Section~\ref{sec:prop17} has the details.
+
+\subsection{Computations}
+
+The graphs $G_k$ are not just counterexamples; by computer search they appear to be extremal. In
+Section~\ref{sec:comp} we report the following findings. They are \emph{computational results,
+not theorems}: they rely on exhaustive searches, on SAT and MaxSAT solvers, and (for $n=34$) on a
+single solver run.
+\begin{itemize}
+\item For every $n\equiv2\pmod4$ with $6\le n\le34$, the largest number of edges of a Hamiltonian
+graph of order $n$ that is not NP is $n+(n^2-36)/32$, and $G_k$ attains it
+(Computational result~\ref{comp:extremal} and Table~\ref{tab:extremal}).
+\item In the same range, a Hamiltonian graph of order $n$ is NP if and only if its total
+domination number is at most $n/2$ (Computational result~\ref{comp:gammat}). One direction holds
+for all $n$ (Lemma~\ref{lem:parity}); the other is open in general (Question~\ref{q:gammat}).
+\end{itemize}
+We conjecture that the edge bound $n+(n^2-36)/32$ holds for every $n\equiv2\pmod4$
+(Conjecture~\ref{conj:extremal}).
+
+\subsection{Related work}\label{sec:related}
+
+Neighborhood-prime labelings were introduced by Patel and Shrimali \cite{PS15}, who showed among
+other things that $C_n$ is NP if and only if $n\not\equiv2\pmod4$ (we follow the attribution in
+\cite{AFH18}). Cloys and Fox \cite{CF18} studied trees and snake graphs. Asplund, Fox and Hamm
+\cite{AFH18} proved the results on Hamiltonian graphs that we use, determined all graphs of order
+at most $10$ that are not NP \cite[Theorem~21 and Figure~11]{AFH18}, and posed several
+conjectures, including Conjecture~\ref{conj:AFH} and the conjecture that every graph of minimum
+degree at least $3$ is NP \cite[Conjecture~29]{AFH18}. Their paper appeared on arXiv in 2018; the
+zbMATH database lists it as published in J.~Combin. Math. Combin. Comput.~115 (2020), 3--34
+\cite{AFH18}. We quote the arXiv version; \textbf{TODO} (author): check the journal version, in
+particular whether the numbering or the wording of Proposition~17 and Conjecture~19 changed.
+
+We searched for later work on Conjecture~\ref{conj:AFH} and on neighborhood-prime labelings of
+Hamiltonian graphs (searches done on December 16, 2026): the arXiv search of titles and abstracts,
+the list of works citing \cite{AFH18} in OpenAlex, OpenAlex searches for works on
+neighborhood-prime labelings since 2018, the zbMATH record of \cite{AFH18}, the 29th edition
+(November 2026) of Gallian's dynamic survey \cite{Gal26}, and general web searches. A single
+automated query to Google Scholar was answered with a redirect instead of results, the Semantic
+Scholar interface refused our requests (rate limit), and MathSciNet was not queried. We found no
+refutation of, and no further result on, Conjecture~\ref{conj:AFH}, and no Hamiltonian graph
+with more than $n+n/3$ edges that is shown not to be NP. OpenAlex lists three works citing
+\cite{AFH18}, and we read the full texts of two of them. Shrimali and Trivedi \cite{ST19} prove
+analogues of \cite[Theorem~1 and Lemma~4]{AFH18} for labelings by Gaussian integers and treat
+generalized Petersen graphs. Patel and Kansagara \cite{PK21} determine which snake graphs
+$C_k^m$ are NP (those that are not have fewer than $n+n/3$ edges) and cite \cite{AFH18} for
+trees, generalized Petersen graphs, grids and a sufficient condition via neighborhood graphs.
+Neither mentions Conjecture~\ref{conj:AFH} or \cite[Proposition~17]{AFH18}. The third work, a
+survey chapter on prime labelings and their variants \cite{DW22}, is behind a paywall; we saw only
+its abstract and reference list (\textbf{TODO}: read the full text). We also found a paper on grid,
+torus and inflated graphs \cite{PSV20} that cites \cite{AFH18} but is not in the OpenAlex list;
+its only graphs that are not NP are $6$-cycles. The 2026 edition of Gallian's survey \cite{Gal26}
+has a section on neighborhood-prime labelings that cites \cite{PS15}, \cite{PK21} and
+\cite{ST19}, but not \cite{AFH18}, and does not mention Conjecture~\ref{conj:AFH}.
+
+Total domination is surveyed in the book of Henning and Yeo \cite{HY13}. The relation between NPLs
+and total domination used here (Lemma~\ref{lem:parity}) is elementary. It is used for a single
+graph in \cite[p.~9]{AFH18}, in the discussion of their Figure~6; we did not find it stated in
+general elsewhere, but it is too simple for us to claim it as new. Archdeacon et al.\
+\cite{AEMFFLSWY04} proved that every graph of order $n$ with minimum degree at least $3$ has total
+domination number at most $n/2$; see Remark~\ref{rem:conj29} for the connection with
+\cite[Conjecture~29]{AFH18}.
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} collects the results of \cite{AFH18} that we use and the parity lemma.
+Section~\ref{sec:Gk} describes the graphs $G_k$, Section~\ref{sec:notNP} proves that they are not
+NP, and Section~\ref{sec:proof} proves Theorem~\ref{thm:main} and compares it with \cite{AFH18}.
+Section~\ref{sec:lean} describes the Lean formalization. Section~\ref{sec:comp} reports the
+computations, and Section~\ref{sec:checks} lists the scripts that check every number in this
+paper. Section~\ref{sec:ai} declares the use of generative AI.
+
+%======================================================================
+\section{Preliminaries}\label{sec:prelim}
+%======================================================================
+
+\subsection{Cycles and chords}
+
+Let $n\ge3$. We take the vertex set of the cycle $C_n$ to be $\ZZ/n\ZZ$, with edges $\{v,v+1\}$.
+A \emph{chord} is a pair $\{a,b\}$ of vertices that is not an edge of $C_n$, and $C_n+S$ denotes
+$C_n$ together with a set $S$ of chords. The \emph{forward length} of the chord $\{a,b\}$ seen from
+$a$ is the residue $d=(b-a)\bmod n\in\{2,\dots,n-2\}$; seen from $b$ it is $n-d$. The chord
+together with the path $a,a+1,\dots,a+d=b$ forms a cycle of length $d+1$, and together with the
+path $b,b+1,\dots,b+(n-d)=a$ a cycle of length $n-d+1$.
+
+When $n=4k+2$ we call a chord \emph{good} if its forward length is congruent to $1$ modulo $4$.
+Since $n\equiv2\pmod 4$, this does not depend on the endpoint we start from: $d\equiv1$ implies
+$n-d\equiv1\pmod4$. The forward lengths of good chords are $5,9,\dots,n-5$.
+
+\begin{definition}\label{def:tds}
+A set $T\subseteq V(G)$ is a \emph{total dominating set} of $G$ if every vertex of $G$ has a
+neighbor in $T$, that is, $T\cap N(v)\neq\emptyset$ for every $v$. If $G$ has no isolated vertex,
+the \emph{total domination number} $\gamt(G)$ is the smallest size of a total dominating set
+\cite{HY13}.
+\end{definition}
+
+Adding edges to a graph can only decrease $\gamt$, and a superset of a total dominating set is a
+total dominating set.
+
+\subsection{Results of Asplund, Fox and Hamm}
+
+We use four results of \cite{AFH18}, quoted exactly (numbering as in the arXiv version). In
+\cite{AFH18} ``Hamiltonian'' has its usual meaning, so the order is at least $3$.
+
+\begin{theorem}[{\cite[Theorem~1]{AFH18}}]\label{thm:AFH1}
+Let $G$ be a graph of order $n$ such that $n\not\equiv 2\pmod{4}$.  If $G$ is Hamiltonian, then $G$ has a neighborhood-prime labeling.
+\end{theorem}
+
+\begin{lemma}[{\cite[Lemma~3]{AFH18}}]\label{lem:AFH3}
+If the graph $G$ contains a Hamilton cycle $C$ and a chord that forms a cycle of length $4k$ for some positive $k\in \mathbb{Z}$ using only the chord and edges from $C$, then $G$ is neighborhood-prime.
+\end{lemma}
+
+\begin{lemma}[{\cite[Lemma~4]{AFH18}}]\label{lem:AFH4}
+If $G$ is Hamiltonian and contains an odd cycle then $G$ is neighborhood-prime.
+\end{lemma}
+
+\begin{lemma}[{\cite[Section~2, second observation]{AFH18}}]\label{lem:addedge}
+Second, if a graph $G$ is neighborhood-prime, then the graph formed by adding an edge in $G$ between two vertices of degree at least 2 is still neighborhood-prime.
+\end{lemma}
+
+Lemma~\ref{lem:addedge} is immediate: the same labeling works. Only the neighborhoods of the two
+endpoints change, and they only grow; since both endpoints already had degree at least $2$, their
+old neighborhoods already had gcd $1$, and so do the new ones. The proofs of Theorem~\ref{thm:AFH1} and of
+Lemmas~\ref{lem:AFH3} and~\ref{lem:AFH4} in \cite{AFH18} give explicit labelings; we have checked
+those labelings by computer for many cases (Section~\ref{sec:checks}, \chk{p03}), but our proofs
+use the published results.
+
+\subsection{The parity lemma}
+
+\begin{lemma}\label{lem:parity}
+Let $G$ be a graph of order $n$ with minimum degree at least $2$. If $G$ is neighborhood-prime,
+then the vertices with odd labels form a total dominating set of size $\lceil n/2\rceil$. In
+particular $\gamt(G)\le\lceil n/2\rceil$.
+\end{lemma}
+
+\begin{proof}
+Let $f$ be an NPL and $T=\{v: f(v)\text{ odd}\}$, so $|T|=\lceil n/2\rceil$. Every vertex $v$ has
+degree at least $2$, so $\gcd f(N(v))=1$. If all labels in $N(v)$ were even, this gcd would be
+divisible by $2$. Hence $N(v)$ contains a vertex of $T$.
+\end{proof}
+
+\subsection{The reduction to good chords}
+
+The next lemma is the argument of the proof of \cite[Proposition~17]{AFH18}, written out.
+
+\begin{lemma}\label{lem:reduction}
+Let $G$ be a Hamiltonian graph of order $n\ge3$ that is not neighborhood-prime, and number its
+vertices $0,1,\dots,n-1$ along a Hamiltonian cycle, so that $G=C_n+S$ for a set $S$ of chords. Then
+$n\equiv2\pmod4$, and every chord in $S$ is good. Consequently:
+\begin{enumerate}
+\item every edge of $G$ joins an even and an odd vertex, so $G$ is bipartite;
+\item if $n=6$ then $S=\emptyset$, that is, $G=C_6$;
+\item $C_n$ has exactly $n(n-6)/8$ good chords, so $|E(G)|\le n+n(n-6)/8$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{thm:AFH1}, $n\equiv2\pmod4$. Let $\{a,b\}\in S$ have forward length $d$ from $a$,
+so $2\le d\le n-2$, and consider the cycle of length $d+1$ formed by the chord and the path
+$a,a+1,\dots,b$ of $C_n$. If $d$ is even, this cycle is odd, and $G$ is NP by
+Lemma~\ref{lem:AFH4}. If $d\equiv3\pmod 4$, its length $d+1$ is divisible by $4$, and $G$ is NP by
+Lemma~\ref{lem:AFH3}. Both contradict the hypothesis, so $d\equiv1\pmod4$.
+
+(1) Edges of $C_n$ join $v$ and $v+1$, and a good chord joins $a$ and $a+d$ with $d$ odd. Since
+$n$ is even, the parity of a vertex of $\ZZ/n\ZZ$ is well defined, and every edge joins vertices of
+different parity. (2) For $n=6$ the forward lengths of chords lie in $\{2,3,4\}$, and none is
+$\equiv1\pmod4$. (3) From each vertex $a$ there are $(n-6)/4$ good chords, of forward lengths
+$5,9,\dots,n-5$, and each good chord is counted twice, once from each endpoint.
+\end{proof}
+
+\subsection{Total domination in bipartite graphs}
+
+\begin{lemma}\label{lem:criterion}
+Let $n=4k+2$ with $k\ge1$, let $S$ be a set of good chords and $G=C_n+S$. Let $E$ and $O$ be the
+sets of even and odd vertices. Let $\tau_E$ be the smallest size of a set $A\subseteq E$ such
+that every vertex of $O$ has a neighbor in $A$, and define $\tau_O$ in the same way with $E$ and
+$O$ exchanged. Then $\gamt(G)=\tau_E+\tau_O$ and $\tau_E,\tau_O\le k+1$. Hence $\gamt(G)\le n/2+1$, and
+$\gamt(G)\le n/2$ if and only if some $k$ vertices of one class are together adjacent to every
+vertex of the other class.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:reduction}(1), all neighbors of an odd vertex are even and conversely. So $T$
+is a total dominating set if and only if $T\cap E$ is adjacent to all of $O$ and $T\cap O$ is
+adjacent to all of $E$; this gives $\gamt(G)=\tau_E+\tau_O$. Already in $C_n$ the $k+1$ even
+vertices $0,4,\dots,4k$ are adjacent to every odd vertex ($4m+1$ is adjacent to $4m$, and $4m+3$
+to $4m+4$), and the $k+1$ odd vertices $1,5,\dots,4k+1$ are adjacent to every even vertex ($4m$ is
+adjacent to $4m+1$, and $4m+2$ to $4m+1$). Chords only add adjacencies, so $\tau_E,\tau_O\le k+1$.
+Since $n/2=2k+1$, we get $\tau_E+\tau_O\le n/2$ if and only if $\min(\tau_E,\tau_O)\le k$.
+\end{proof}
+
+\begin{corollary}\label{cor:certificate}
+Let $n=4k+2$ and let $S$ be a set of good chords such that no $k$ vertices of one parity class of
+$C_n+S$ are adjacent to all vertices of the other class. Then $C_n+S$ is Hamiltonian and not
+neighborhood-prime.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:criterion}, $\gamt(C_n+S)=n/2+1>\lceil n/2\rceil$, and all degrees are at least
+$2$; apply Lemma~\ref{lem:parity}.
+\end{proof}
+
+%======================================================================
+\section{The graphs \texorpdfstring{$G_k$}{G\_k}}\label{sec:Gk}
+%======================================================================
+
+\begin{definition}\label{def:Gk}
+For $k\ge1$ and $n=4k+2$, $G_k=C_n+S_k$, where $S_k$ is the set of chords \eqref{eq:chords}: the
+$k-1$ chords $\{0,4i+1\}$ with $1\le i\le k-1$ (type~A) and the $\binom k2$ chords
+$\{4i+1,4j+2\}$ with $0\le i<j\le k-1$ (type~B).
+\end{definition}
+
+\begin{lemma}\label{lem:nbhd}
+Let $k\ge1$ and $n=4k+2$. The neighborhoods in $G_k$ are:
+\begin{enumerate}
+\item[(a)] $N(0)=\{4i+1: 0\le i\le k\}$;
+\item[(b)] $N(1)=\{0\}\cup\{4j+2: 0\le j\le k-1\}$;
+\item[(c)] $N(4i+1)=\{0,4i\}\cup\{4j+2: i\le j\le k-1\}$ for $1\le i\le k-1$;
+\item[(d)] $N(4k+1)=\{4k,0\}$;
+\item[(e)] $N(4j+2)=\{4j+3\}\cup\{4i+1: 0\le i\le j\}$ for $0\le j\le k-1$;
+\item[(f)] $N(4m+3)=\{4m+2,4m+4\}$ for $0\le m\le k-1$;
+\item[(g)] $N(4m)=\{4m-1,4m+1\}$ for $1\le m\le k$.
+\end{enumerate}
+Every vertex appears in exactly one of (a)--(g). In particular $\deg 0=\deg 1=k+1$,
+$\deg(4i+1)=k+2-i$ for $1\le i\le k-1$, $\deg(4j+2)=j+2$ for $0\le j\le k-1$, every other vertex
+has degree $2$, and the minimum degree of $G_k$ is $2$.
+\end{lemma}
+
+\begin{proof}
+Each vertex $v$ has its two cycle neighbors $v\pm1$, and in addition the chords of $S_k$ at $v$.
+Vertex $0$ lies on the type~A chords, which add $4i+1$ for $1\le i\le k-1$ to its cycle
+neighbors $1$ and $4k+1$. Vertex $1=4\cdot0+1$ lies on the type~B chords $\{1,4j+2\}$, $1\le j\le
+k-1$, which add $4j+2$ to its cycle neighbors $0$ and $2$. A vertex $4i+1$ with $1\le i\le k-1$
+lies on the type~A chord $\{0,4i+1\}$ and on the type~B chords $\{4i+1,4j+2\}$ with $j>i$, in
+addition to its cycle neighbors $4i$ and $4i+2$. The vertex $4k+1$ lies on no chord. A vertex
+$4j+2$ lies on the type~B chords $\{4i+1,4j+2\}$ with $i<j$, in addition to its cycle neighbors
+$4j+1$ and $4j+3$. The vertices $4m+3$ and $4m$ ($m\ge1$) lie on no chord. The residues of the
+vertices modulo $4$ show that (a)--(g) list every vertex exactly once, and the degrees follow.
+\end{proof}
+
+\begin{proposition}\label{prop:Gk}
+Let $k\ge1$ and $n=4k+2$.
+\begin{enumerate}
+\item $0,1,\dots,n-1$ is a Hamiltonian cycle of $G_k$.
+\item Every chord of $S_k$ is good, so $G_k$ is bipartite with classes the even and the odd vertices.
+\item $|E(G_k)|=n+(k-1)+\binom k2=n+\frac{(k-1)(k+2)}2=n+\frac{n^2-36}{32}$.
+\item $|E(G_k)|>n+n/3$ if and only if $k\ge3$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) holds by construction. (2) The chord $\{0,4i+1\}$ has forward length $4i+1$ from $0$, and
+$\{4i+1,4j+2\}$ has forward length $4(j-i)+1$ from $4i+1$; both are $\equiv1\pmod4$, and the
+bipartition follows as in Lemma~\ref{lem:reduction}(1).
+
+(3) The chords of type~A have forward lengths $4i+1\in[5,4k-3]$ and those of type~B have forward
+lengths $4(j-i)+1\in[5,4k-3]$, so none of them is an edge of the cycle (forward length $1$ or
+$n-1=4k+1$). Type~A chords contain $0$ and type~B chords do not, and distinct index pairs give
+distinct chords. Hence $|E(G_k)|=n+(k-1)+k(k-1)/2=n+(k-1)(k+2)/2$. With $k=(n-2)/4$ we get
+$(k-1)(k+2)/2=\frac{(n-6)(n+6)}{32}=\frac{n^2-36}{32}$.
+
+(4) Since $n/3=(4k+2)/3$, the inequality $(k-1)(k+2)/2>(4k+2)/3$ is equivalent to
+$3(k-1)(k+2)>2(4k+2)$, that is, to $3k^2-5k-10>0$. The left side equals $-12,-8,2$ for
+$k=1,2,3$, and it is increasing for $k\ge1$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+% CHECK-TABLE: family  (k, n, |E(G_k)|, n+n/3)  -- checked by p05
+\begin{tabular}{rrrr}
+$k$ & $n$ & $|E(G_k)|$ & $n+n/3$\\\hline
+1 & 6 & 6 & 8\\
+2 & 10 & 12 & 13.33\\
+3 & 14 & 19 & 18.67\\
+4 & 18 & 27 & 24\\
+5 & 22 & 36 & 29.33\\
+6 & 26 & 46 & 34.67\\
+7 & 30 & 57 & 40\\
+8 & 34 & 69 & 45.33\\
+\end{tabular}
+% END-CHECK-TABLE
+\caption{Edge counts of $G_k$ compared with the threshold of Conjecture~\ref{conj:AFH}
+(non-integer values rounded to two decimals).}\label{tab:family}
+\end{table}
+
+\begin{remark}\label{rem:reflection}
+The map $v\mapsto 1-v\pmod n$ is an automorphism of $G_k$ that exchanges the even and the odd
+vertices. It maps the cycle to itself and permutes the chords: $\{0,4i+1\}\mapsto\{1,4(k-i)+2\}$,
+$\{4i+1,4j+2\}\mapsto\{4(k-j)+1,4(k-i)+2\}$ for $i\ge1$, and $\{1,4j+2\}\mapsto\{0,4(k-j)+1\}$.
+We do not need this symmetry below, but it explains why the two halves of the proof of
+Theorem~\ref{thm:notNP} (Claims~2 and~3) look alike.
+\end{remark}
+
+%======================================================================
+\section{\texorpdfstring{$G_k$}{G\_k} is not neighborhood-prime}\label{sec:notNP}
+%======================================================================
+
+\begin{theorem}\label{thm:notNP}
+Let $k\ge1$ and $n=4k+2$. Every total dominating set of $G_k$ has at least $2k+2$ vertices.
+Consequently $\gamt(G_k)=2k+2=n/2+1$, and $G_k$ is not neighborhood-prime.
+\end{theorem}
+
+\begin{proof}
+Let $T$ be a total dominating set of $G_k$, so $T\cap N(v)\ne\emptyset$ for every vertex $v$. For
+$0\le i\le k-1$ let $B_i=\{4i+2,4i+3,4i+4,4i+5\}$. Then
+\[
+V(G_k)=\{0\}\sqcup\{1\}\sqcup B_0\sqcup B_1\sqcup\dots\sqcup B_{k-1},
+\]
+since $4(k-1)+5=4k+1=n-1$. We use Lemma~\ref{lem:nbhd} throughout.
+
+\emph{Claim 1. For every $i$, $T$ contains one of $4i+2,4i+4$ and one of $4i+3,4i+5$; in
+particular $|T\cap B_i|\ge2$.} Indeed $N(4i+3)=\{4i+2,4i+4\}$ by (f), and $N(4i+4)=\{4i+3,4i+5\}$
+by (g) with $m=i+1\le k$.
+
+\emph{Claim 2. If $1\notin T$, there is $m\in\{0,\dots,k-1\}$ with $4m+3\in T$ and $4m+5\in T$.}
+By (a), $T$ contains a vertex $4i+1$ with $0\le i\le k$; let $s$ be the smallest such $i$. Since
+$1\notin T$ we have $s\ge1$; put $m=s-1$. Then $4m+5=4s+1\in T$. By (e),
+$N(4m+2)=\{4m+3\}\cup\{4i+1: i\le m\}$, and by the minimality of $s$ no vertex $4i+1$ with $i\le
+m$ is in $T$. Hence $4m+3\in T$.
+
+\emph{Claim 3. If $0\notin T$, there is $M\in\{0,\dots,k-1\}$ with $4M+2\in T$ and $4M+4\in T$.}
+By (b), since $0\notin T$, $T$ contains a vertex $4j+2$ with $0\le j\le k-1$; let $M$ be the
+largest such $j$. If $M=k-1$, then $N(4k+1)=\{4k,0\}$ by (d), and $0\notin T$, so
+$4M+4=4k\in T$. If $M<k-1$, put $i=M+1$, so $1\le i\le k-1$. By (c),
+$N(4i+1)=\{0,4M+4\}\cup\{4j+2: M+1\le j\le k-1\}$. Here $0\notin T$, and by the maximality of $M$
+no $4j+2$ with $j>M$ is in $T$. Hence $4M+4\in T$.
+
+\emph{Counting.} By Claim~1 every block contains at least two vertices of $T$. If $1\notin T$,
+Claim~2 gives a block $B_m$ containing the two odd vertices $4m+3,4m+5$ and, by Claim~1, one of
+its even vertices, so $|T\cap B_m|\ge3$. If $0\notin T$, Claim~3 gives a block $B_M$ with
+$|T\cap B_M|\ge3$ in the same way. If both happen and $m=M$, then $B_m\subseteq T$ and
+$|T\cap B_m|=4$. In all cases
+\[
+\sum_{i=0}^{k-1}|T\cap B_i|\ \ge\ 2k+[1\notin T]+[0\notin T],
+\]
+where $[P]$ is $1$ if $P$ holds and $0$ otherwise. Therefore
+\[
+|T|=[0\in T]+[1\in T]+\sum_{i=0}^{k-1}|T\cap B_i|\ \ge\ 2k+2 .
+\]
+
+Conversely, $D=\{0,1\}\cup\{4m: 1\le m\le k\}\cup\{4m+3: 0\le m\le k-1\}$ has $2k+2$ elements and
+is a total dominating set: by Lemma~\ref{lem:nbhd}, $1\in N(0)$; $0$ lies in $N(1)$, in $N(4i+1)$
+for $1\le i\le k-1$ and in $N(4k+1)$; $4j+3\in N(4j+2)$; $4m+4\in N(4m+3)$; and $4m-1\in N(4m)$.
+So $\gamt(G_k)=2k+2$.
+
+Finally, $G_k$ has minimum degree $2$ (Lemma~\ref{lem:nbhd}) and $\gamt(G_k)=2k+2>2k+1=\lceil
+n/2\rceil$, so $G_k$ is not NP by Lemma~\ref{lem:parity}.
+\end{proof}
+
+\begin{remark}\label{rem:leanproof}
+The Lean proof that $G_k$ is not NP (Section~\ref{sec:lean}) follows exactly this argument,
+except that it works with the indicator function $g$ of the vertices $v$ for which the Lean value
+$(f\,v).\mathrm{val}$ is even, that is, whose label $(f\,v).\mathrm{val}+1$ is odd. The helper lemmas
+are, in order: every vertex has a neighbor with an odd label (\lean{\_dom}); exactly $2k+1$
+vertices have odd labels (\lean{\_count}, with \lean{\_evens}); Claim~1 (\lean{\_coverPQ}); the
+neighborhood facts used in Claims~2 and~3 (\lean{\_cover123}, \lean{\_cover45}); Claim~2, with the
+smallest index taken by \lean{Nat.find} (\lean{\_U}); Claim~3, with the largest index taken by
+\lean{Nat.findGreatest} (\lean{\_W}); and the counting step (\lean{\_decomp}, \lean{\_blocksum}).
+Each name is prefixed by \lean{Gk\_not\_neighborhoodPrime}. The Lean statement assumes $k\ge2$; for
+$k=1$, $G_1=C_6$, which is not NP by \cite{PS15}.
+\end{remark}
+
+%======================================================================
+\section{Proof of the main theorem and comparison with Asplund, Fox and Hamm}\label{sec:proof}
+%======================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $k\ge3$ and $n=4k+2$. By Proposition~\ref{prop:Gk}, $G_k$ is Hamiltonian and has
+$n+(n^2-36)/32>n+n/3$ edges. By Theorem~\ref{thm:notNP} it is not NP. As $k$ ranges over the
+integers $k\ge3$, $n=4k+2$ ranges over all $n\equiv2\pmod4$ with $n\ge14$.
+\end{proof}
+
+\begin{remark}\label{rem:small}
+Conjecture~\ref{conj:AFH} holds for all orders $n\le13$. For $n\not\equiv2\pmod4$ this is
+Theorem~\ref{thm:AFH1}. For $n=6$, Lemma~\ref{lem:reduction}(2) shows that the only Hamiltonian
+graph of order $6$ that is not NP is $C_6$, which has $6\le8$ edges. For $n=10$,
+Lemma~\ref{lem:reduction} reduces the question to the $2^5=32$ sets of good chords of $C_{10}$
+(the five chords $\{a,a+5\}$). A direct computation (\chk{p04}, \chk{p06}) shows that exactly
+$11$ of them give a graph that is not NP and that these graphs have at most $12\le 40/3$ edges;
+this also follows from \cite[Theorem~21]{AFH18}, which lists all graphs of order at most $10$
+that are not NP. So $14$ is the smallest order of a counterexample, and Theorem~\ref{thm:main}
+gives one for every larger order $n\equiv2\pmod4$.
+\end{remark}
+
+\subsection{Figure 6 of Asplund, Fox and Hamm}\label{sec:fig6}
+
+After Conjecture~19, \cite{AFH18} says: ``If Conjecture~\ref{conj:AFH} holds, then Figure~6 would
+be a sharp example of a graph that is not neighborhood-prime with $n+n/3$ edges.'' (In the source,
+``Conjecture~\ref{conj:AFH}'' and ``Figure~6'' are cross-references.) They show by a program that
+``it is not possible to place all of the even numbers from 1 to 18 inclusive on the vertices''
+of the graph so that every neighborhood contains an unlabeled vertex: this is
+Lemma~\ref{lem:parity} for that graph, with the even labels in place of the odd ones.
+
+As we read the drawing (\textbf{TODO} (author): confirm this reading against the PDF of
+\cite{AFH18}), Figure~6 shows a chain of four hexagons, consecutive hexagons sharing an edge, with
+three further edges, each joining the bottom vertex of one hexagon to the top vertex of the next.
+It has $18$ vertices and $24$ edges. Its outer boundary is a Hamiltonian cycle, and along this
+cycle the six remaining edges are chords of forward lengths $13,9,5,13,9,5$, all good. By
+Lemma~\ref{lem:criterion}, $\gamt=5+5=10>9$, so the graph is not NP, as \cite{AFH18} states
+(\chk{p04}). The graph is also edge-maximal: adding any of its $129$ non-edges gives an NP graph
+(\chk{p04} finds and verifies a labeling for each). Theorem~\ref{thm:main} shows that it is not an
+extremal example: $G_4$ has the same order and $27$ edges.
+
+\subsection{Proposition 17 of Asplund, Fox and Hamm}\label{sec:prop17}
+
+The statement in \cite{AFH18} is:
+
+\begin{proposition}[{\cite[Proposition~17]{AFH18}}]\label{prop:AFH17}
+A Hamiltonian graph of order $n$ with $|E|> n\left\lfloor\frac{n-6}{8}\right\rfloor+n$ is neighborhood-prime.
+\end{proposition}
+
+Its proof argues as in Lemma~\ref{lem:reduction} and concludes: ``There are $\frac{n-6}{4}$ such chords in $C$ for each vertex in $V(G)$, but half of these chords will be duplicates. Hence there are at most $n\frac{n-6}{8}$ chords in $C$ in addition to the $n$ edges from $C$ itself''.
+So the proof shows that a Hamiltonian graph with more than $n+n(n-6)/8$ edges is NP
+(Lemma~\ref{lem:reduction}(3)). The two bounds agree when $n\equiv6\pmod8$ (then $(n-6)/8$ is an
+integer). When $n\equiv2\pmod 8$, $\lfloor (n-6)/8\rfloor=(n-10)/8$, and the stated bound is
+smaller than the proved one by $n/2$.
+
+As stated, Proposition~\ref{prop:AFH17} is false for $n=10$: the bound is
+$10\lfloor 4/8\rfloor+10=10$, but $G_2$ is Hamiltonian, has $12$ edges and is not NP
+(Theorem~\ref{thm:notNP}), and so is its subgraph $C_{10}+\{0,5\}$ with $11$ edges (it is
+Hamiltonian, and $\gamt(C_{10}+\{0,5\})\ge\gamt(G_2)=6$). As far as we can read
+\cite[Figure~11]{AFH18}, both graphs appear there among the graphs of order $10$ that are not NP
+(\textbf{TODO} (author): confirm). For larger $n\equiv2\pmod8$ we know no counterexample to the
+stated form: $G_k$ does not contradict it for $n\ge18$ (\chk{p04}), and neither do the computed
+maxima of Table~\ref{tab:extremal} for $n\le34$. If Conjecture~\ref{conj:extremal} below holds,
+the stated form fails only for $n=10$, because $n+(n^2-36)/32\le n+n(n-10)/8$ if and only if
+$3n^2-40n+36\ge0$, which holds for all $n\ge13$. The correct reading of Proposition~17 is
+therefore the bound $n+n(n-6)/8$ given by its proof. Corollary~18 of \cite{AFH18}, which applies
+Proposition~17 to graphs with at least $n^2/4$ edges, is not affected, since
+$n^2/4>n+n(n-6)/8$ for $n>2$.
+
+%======================================================================
+\section{The Lean formalization}\label{sec:lean}
+%======================================================================
+
+\subsection{What was checked}
+
+The file \lean{lean/\allowbreak npl\_conj19\_full\_proof.lean} of the repository \url{https://github.com/rajay5672/npl-conjecture-19} contains the definitions below and all the proofs. It was checked with
+Lean \lean{v4.33.1} (toolchain \lean{leanprover/lean4:v4.33.1}) and Mathlib at commit
+\begin{center}\lean{0df444a360eaa60ab8c11dca51a86af692955474}\end{center}
+on December 16, 2026: a copy of the file with
+\lean{\#print axioms} commands for the three main theorems appended at the end was compiled with
+\lean{lake env lean} (wall time $316$\,s, \chk{p09}). The versions, the axiom lists and the
+SHA-256 checksum of the file are recorded in \lean{lean/\allowbreak VERIFICATION.txt}. The same proofs, in an
+earlier copy of the file that differs only in its comments, had been checked twice before on the
+same day. All runs reported no errors and $29$ linter warnings about style (unused \lean{simp} arguments, unused tactics,
+\lean{<;>} where \lean{;} would do, one deprecated lemma name). The file contains no
+\lean{sorry}, no \lean{native\_decide} and no \lean{axiom} declarations, and each of the three main
+theorems depends only on the standard axioms \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. The section with the proof of \lean{Gk\_not\_neighborhoodPrime} raises the
+heartbeat limit to \lean{maxHeartbeats 1000000} (Lean's default is $200000$), which affects only
+the time allowed, not what is accepted.
+
+\subsection{Definitions}
+
+The definitions are, verbatim except for line breaks and with docstrings omitted:
+
+{\footnotesize
+\begin{verbatim}
+def IsNPLabelling {V : Type*} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (f : V ≃ Fin (Fintype.card V)) : Prop :=
+  ∀ v : V, 1 < G.degree v →
+    (G.neighborFinset v).gcd (fun u => (f u).val + 1) = 1
+
+def IsNeighborhoodPrime {V : Type*} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] : Prop :=
+  ∃ f : V ≃ Fin (Fintype.card V), IsNPLabelling G f
+
+def IsHamiltonianOrder {V : Type*} [Fintype V] (G : SimpleGraph V) :
+    Prop :=
+  ∃ σ : Fin (Fintype.card V) ≃ V, ∀ i : Fin (Fintype.card V),
+    G.Adj (σ i)
+      (σ ⟨(i.val + 1) % Fintype.card V, Nat.mod_lt _ i.pos⟩)
+
+def Gk (k : ℕ) : SimpleGraph (Fin (4 * k + 2)) :=
+  SimpleGraph.fromRel fun a b =>
+    (a.val + 1) % (4 * k + 2) = b.val ∨
+      (a.val = 0 ∧ b.val % 4 = 1) ∨
+      (a.val % 4 = 1 ∧ b.val % 4 = 2 ∧ a.val < b.val)
+
+instance (k : ℕ) : DecidableRel (Gk k).Adj := fun a b =>
+  decidable_of_iff' _ (SimpleGraph.fromRel_adj _ a b)
+\end{verbatim}
+}
+
+\noindent Here is how they match the definitions of Sections~\ref{sec:intro}--\ref{sec:Gk}.
+
+\emph{Labelings.} A labeling is an equivalence $f\colon V\simeq\mathrm{Fin}\,n$, where $n$ is the
+number of vertices, read as the bijection $v\mapsto(f\,v).\mathrm{val}+1$ onto $\{1,\dots,n\}$.
+The condition is required exactly for the vertices of degree greater than $1$, and
+\lean{Finset.gcd} is the gcd of the finite set of labels of $N(v)$ (\lean{G.neighborFinset v}).
+So \lean{IsNeighborhoodPrime G} says exactly that $G$ is NP.
+
+\emph{Hamiltonicity.} \lean{IsHamiltonianOrder G} says that the vertices can be listed as
+$\sigma(0),\dots,\sigma(n-1)$, each exactly once, with $\sigma(i)$ adjacent to $\sigma(i+1\bmod n)$
+for every $i$. For $n\ge3$ this is the usual notion: such a list traces a Hamiltonian cycle, and a
+Hamiltonian cycle gives such a list. It differs from Mathlib's \lean{SimpleGraph.IsHamiltonian},
+whose documentation says that the one-vertex graph counts as Hamiltonian and the empty graph does
+not, only for $n\le2$: \lean{IsHamiltonianOrder} holds for the empty graph and for $K_2$, and fails
+for $K_1$ (a vertex is not adjacent to itself). This does not matter here, since $n\ge14$. We have
+not proved the equivalence with Mathlib's notion for $n\ge3$ in Lean; for $G_k$ the order used in
+the proof is the identity, which is the cycle $0,1,\dots,n-1$ of Proposition~\ref{prop:Gk}(1).
+
+\emph{The graphs.} \lean{SimpleGraph.fromRel} makes the relation symmetric and removes loops. The
+first clause gives the cycle edges $\{a,a+1\}$, including $\{4k+1,0\}$. The second clause
+($a=0$, $b\equiv1\pmod4$) gives the type~A chords and the cycle edges $\{0,1\}$ and $\{0,4k+1\}$.
+The third clause ($a\equiv1$, $b\equiv2\pmod 4$, $a<b$) gives the type~B chords and the cycle
+edges $\{4i+1,4i+2\}$. So \lean{Gk k} is $G_k$. Since this matching is done by hand, we also
+compared the two edge sets by computer for $1\le k\le40$ (\chk{p01}). The definitions were also
+evaluated in Lean on small graphs (with \lean{\#eval}, which is a test, not a proof): the cycles
+$C_3,\dots,C_7$, the path $P_4$, $K_2$ and $G_1$ give the expected answers for
+\lean{IsNeighborhoodPrime} (only $C_6=G_1$ is not NP), small graphs give the expected answers for
+\lean{IsHamiltonianOrder}, and the neighbor lists of \lean{Gk 2}, the degrees of \lean{Gk 3} and
+the edge counts of \lean{Gk k} for $2\le k\le5$ agree with the Python construction (\chk{p08}).
+
+\subsection{Statements}
+
+The three main theorems are stated as follows (verbatim except for line breaks):
+
+{\footnotesize
+\begin{verbatim}
+theorem Gk_not_neighborhoodPrime (k : ℕ) (hk : 2 ≤ k) :
+    ¬ IsNeighborhoodPrime (Gk k)
+
+theorem Gk_hamiltonian_and_edge_count (k : ℕ) (hk : 3 ≤ k) :
+    IsHamiltonianOrder (Gk k) ∧
+      2 * (Gk k).edgeFinset.card = 2 * (4 * k + 2) + (k - 1) * (k + 2)
+
+theorem npl_conj19_false (k : ℕ) (hk : 3 ≤ k) :
+    ∃ (G : SimpleGraph (Fin (4 * k + 2))) (_ : DecidableRel G.Adj),
+      IsHamiltonianOrder G ∧ 4 * (4 * k + 2) < 3 * G.edgeFinset.card ∧
+        ¬ IsNeighborhoodPrime G
+\end{verbatim}
+}
+
+\noindent The inequality $4n<3|E|$ is $|E|>n+n/3$ with denominators cleared, and the second
+theorem gives $2|E(G_k)|=2n+(k-1)(k+2)$, where $k-1$ is truncated subtraction in $\NN$, which is
+harmless because $k\ge3$. The last theorem quantifies over a \lean{DecidableRel} instance, which
+is used to compute \lean{edgeFinset} and the neighborhoods. Any two such instances are equal
+(\lean{Decidable} is a subsingleton), so the statement does not depend on this choice; the proof
+uses the instance declared after \lean{Gk} above.
+
+\subsection{What is not formalized}
+
+The Lean development covers Theorem~\ref{thm:main}, and the assertion of
+Theorem~\ref{thm:notNP} that $G_k$ is not NP for $k\ge2$. Its helper lemmas prove the lower bound
+$2k+2$ for every $0/1$-valued function on the vertices that takes the value $1$ at some neighbor of
+every vertex, which is the first assertion of Theorem~\ref{thm:notNP}, but $\gamt$ is not defined in
+Lean and the set $D$ of the proof is not formalized. It does not cover the results of \cite{AFH18} (Section~\ref{sec:prelim}), the reduction
+Lemma~\ref{lem:reduction}, the discussion of \cite[Figure~6 and Proposition~17]{AFH18}, or any of
+the computations of Section~\ref{sec:comp}. The file \lean{lean/\allowbreak conjecture\_extremal\_statement.lean} states
+Conjecture~\ref{conj:extremal} below in Lean (Remark~\ref{rem:leanconj}); that statement is not
+proved, and the file contains \lean{sorry}.
+
+%======================================================================
+\section{Computations}\label{sec:comp}
+%======================================================================
+
+The results of this section were obtained by computer and are \emph{not} proved in this paper.
+They are not used in Sections~\ref{sec:prelim}--\ref{sec:lean}.
+
+\subsection{Set-up}
+
+Let $n=4k+2$. By Lemma~\ref{lem:reduction}, every Hamiltonian graph of order $n$ that is not NP
+is isomorphic to $C_n+S$ for a set $S$ of good chords. Let
+\[
+\Omega_n=\{S: S \text{ a set of good chords with }\gamt(C_n+S)>n/2\}.
+\]
+By Corollary~\ref{cor:certificate}, every $C_n+S$ with $S\in\Omega_n$ is not NP. The set
+$\Omega_n$ is closed under taking subsets, and by Lemma~\ref{lem:criterion} membership in
+$\Omega_n$ is a finite covering condition: no $k$ vertices of one parity class are adjacent to all
+vertices of the other class.
+
+\subsection{Results}
+
+\begin{compresult}\label{comp:extremal}
+For each $n\in\{6,10,14,18,22,26,30,34\}$, the following holds: a set $S$ of good chords gives a
+graph $C_n+S$ that is not NP if and only if $S\in\Omega_n$, and the largest size of such a set is
+$(n^2-36)/32$. Hence the largest number of edges of a Hamiltonian graph of order $n$ that is not
+NP is $n+(n^2-36)/32$, and $G_k$ attains it. The values are in Table~\ref{tab:extremal}.
+\end{compresult}
+
+\begin{table}[ht]
+\centering\small
+% CHECK-TABLE: extremal  (n, k, good chords, max edges computed, n+(n^2-36)/32, n+n/3, methods)  -- checked by p05
+\begin{tabular}{rrrrrrl}
+$n$ & $k$ & good chords & max $|E|$ & $n+\frac{n^2-36}{32}$ & $n+\frac n3$ & methods\\\hline
+6 & 1 & 0 & 6 & 6 & 8 & Lemma~\ref{lem:reduction}(2)\\
+10 & 2 & 5 & 12 & 12 & 13.33 & DFS, F, CEGAR, R\\
+14 & 3 & 14 & 19 & 19 & 18.67 & DFS, F, CEGAR, R\\
+18 & 4 & 27 & 27 & 27 & 24 & DFS, F, CEGAR, R\\
+22 & 5 & 44 & 36 & 36 & 29.33 & DFS, F, CEGAR, G, R\\
+26 & 6 & 65 & 46 & 46 & 34.67 & CEGAR, G\\
+30 & 7 & 90 & 57 & 57 & 40 & CEGAR, G\\
+34 & 8 & 119 & 69 & 69 & 45.33 & CEGAR\\
+\end{tabular}
+% END-CHECK-TABLE
+\caption{Largest number of edges of a Hamiltonian graph of order $n$ that is not NP, as computed,
+compared with $|E(G_k)|=n+(n^2-36)/32$ and with $n+n/3$. The methods are described in
+Section~\ref{sec:methods}: DFS = exhaustive search with a SAT solver; F = check of the
+F-family of sets that every set outside $\Omega_n$ contains; CEGAR = counterexample-guided search with SAT and MaxSAT;
+G = re-check of the maximum with a second SAT solver; R = independent re-computation in plain
+Python without a SAT solver. For $n=34$ the result rests on a single run of the CEGAR method.}
+\label{tab:extremal}
+\end{table}
+
+\begin{compresult}\label{comp:gammat}
+For every $n\equiv2\pmod4$ with $6\le n\le34$, a Hamiltonian graph of order $n$ is NP if and only
+if its total domination number is at most $n/2$.
+\end{compresult}
+
+This is the first statement of Computational result~\ref{comp:extremal} combined with
+Lemma~\ref{lem:reduction}: if $G$ is not NP then $G\cong C_n+S$ with $S$ good, and then ``not NP''
+is the same as $S\in\Omega_n$, that is, $\gamt(G)>n/2$; if $G$ is NP then $\gamt(G)\le n/2$ by
+Lemma~\ref{lem:parity}. For other orders the analogous statement is a theorem, with $\lceil
+n/2\rceil$ in place of $n/2$: if $n\not\equiv2\pmod4$, every Hamiltonian graph of order $n$ is NP
+(Theorem~\ref{thm:AFH1}) and has $\gamt\le\gamt(C_n)\le\lceil n/2\rceil$. (For $n=4m$ the pairs
+$\{4i+1,4i+2\}$, $0\le i<m$, form a total dominating set of $C_n$; for odd $n$ one adds one or two
+vertices.) The bound must be $\lceil n/2\rceil$ and not $n/2$: $C_5$ has the NPL with labels
+$3,1,4,2,5$ in cyclic order, but $\gamt(C_5)=3>5/2$ (\chk{p07}).
+
+\begin{question}\label{q:gammat}
+Is every Hamiltonian graph $G$ of order $n\equiv2\pmod4$ with $\gamt(G)\le n/2$ neighborhood-prime?
+\end{question}
+
+\begin{remark}\label{rem:conj29}
+A positive answer to Question~\ref{q:gammat} would prove \cite[Conjecture~29]{AFH18} for
+Hamiltonian graphs. Indeed, by Theorem~\ref{thm:AFH1} only orders $n\equiv2\pmod 4$ matter, and
+by the theorem of Archdeacon et al.\ \cite{AEMFFLSWY04}, every graph of order $n$ with minimum
+degree at least $3$ satisfies $\gamt\le n/2$.
+\end{remark}
+
+\begin{conjecture}\label{conj:extremal}
+For every $n\equiv2\pmod4$ with $n\ge6$, every Hamiltonian graph of order $n$ with more than
+$n+(n^2-36)/32$ edges is neighborhood-prime.
+\end{conjecture}
+
+By Theorem~\ref{thm:notNP}, the bound would be sharp. By Corollary~\ref{cor:certificate},
+Conjecture~\ref{conj:extremal} implies the purely combinatorial statement
+\begin{equation}\label{eq:covering}
+\max\{|S|: S\in\Omega_n\}=\frac{(k-1)(k+2)}2\qquad(n=4k+2),
+\end{equation}
+in which $\ge$ holds by Theorem~\ref{thm:notNP}. Conversely, \eqref{eq:covering} together with
+a positive answer to Question~\ref{q:gammat} implies Conjecture~\ref{conj:extremal}, by
+Lemma~\ref{lem:reduction}. Computational result~\ref{comp:extremal} is the verification of both
+\eqref{eq:covering} and this case of Question~\ref{q:gammat} for $n\le34$.
+
+\begin{remark}\label{rem:leanconj}
+In Lean, Conjecture~\ref{conj:extremal} is stated (for all $n\ge6$, without division) as follows;
+the definitions are those of Section~\ref{sec:lean}, and the statement is not proved.
+
+{\footnotesize
+\begin{verbatim}
+theorem npl_extremal_upper {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (hn : 6 ≤ Fintype.card V)
+    (hH : IsHamiltonianOrder G) (hG : ¬ IsNeighborhoodPrime G) :
+    32 * G.edgeFinset.card + 36 ≤
+      32 * Fintype.card V + Fintype.card V ^ 2
+\end{verbatim}
+}
+\end{remark}
+
+\begin{remark}\label{rem:coords}
+The covering problem has a compact description. Put $q=2k+1$ and write the even vertex $2a$ as
+$\alpha=(k+1)a$ and the odd vertex $2b+1$ as $\beta=(k+1)b$, both in $\ZZ/q\ZZ$ (note that $k+1$
+is the inverse of $2$ modulo $q$). Then $\{2a,2b+1\}$ is an edge of $C_n$ or a good chord if and
+only if $\beta-\alpha\in\{0,1,\dots,k\}$ modulo $q$; the offsets $0$ and $k$ are the cycle edges,
+and the offset $t$ corresponds to forward length $4t+1$ from $2a$. So each even vertex $\alpha$ can
+be joined to the $k+1$ odd vertices of the cyclic interval $\alpha,\alpha+1,\dots,\alpha+k$, and
+must be joined to its two ends. In these coordinates $G_k$ joins $\alpha=0$ to all of
+$\{0,\dots,k\}$, joins $\alpha=k+1+j$ ($0\le j\le k-1$) to $\{0,\dots,j\}\cup\{k+1+j\}$, and joins
+$\alpha\in\{1,\dots,k\}$ only to $\alpha$ and $\alpha+k$ (\chk{p07}).
+\end{remark}
+
+\subsection{Methods}\label{sec:methods}
+
+\emph{Exact NPL test (SAT).} Whether $C_n+S$ is NP was decided by a SAT encoding: Boolean
+variables $x_{v,L}$ for ``vertex $v$ gets label $L$'' with constraints making the assignment a
+bijection, and for each vertex $v$ of degree at least $2$ and each prime $p\le n/2$ a clause saying
+that some neighbor of $v$ has a label not divisible by $p$. (A prime $p>n/2$ divides at most one
+label, so it cannot divide all labels of a neighborhood of size at least $2$.) Redundant
+cardinality constraints (exactly $\lfloor n/p\rfloor$ vertices get multiples of $p$) were added.
+The solver was CaDiCaL~1.5.3 through PySAT \cite{PySAT18} (\textbf{TODO}: PySAT version). Every
+labeling reported by the solver was checked against the definition.
+
+\emph{DFS} ($n\le22$). By Lemma~\ref{lem:addedge}, the family of sets $S$ of good chords for
+which $C_n+S$ is not NP is closed under taking subsets. A depth-first search enumerated this
+family, adding chords in increasing order and deciding every candidate with the SAT test (this does
+not use Lemma~\ref{lem:parity}). Every set found was then checked to lie in $\Omega_n$; together
+with Corollary~\ref{cor:certificate} this shows that the family is exactly $\Omega_n$. The
+maximum sets were reduced modulo the dihedral symmetries of $C_n$.
+
+Table~\ref{tab:dfs} gives the statistics of these runs.
+
+\emph{F-family} ($n\le22$). Every set outside $\Omega_n$ contains a set of the following form:
+choose $k$ vertices $X$ of one class and, for each vertex of the other class that is not adjacent
+to $X$ on the cycle, one chord joining it to $X$. All such sets, up to symmetry, were shown to be NP
+with the SAT test. By Lemma~\ref{lem:addedge} and Corollary~\ref{cor:certificate}, the sets of good
+chords giving non-NP graphs are then exactly the sets in $\Omega_n$, and the maximum size of a set
+in $\Omega_n$ was computed with the MaxSAT solver RC2 \cite{RC2}.
+
+\emph{CEGAR and MaxSAT} ($n\le34$). A SAT solver searched for a set $S$ outside $\Omega_n$ such
+that none of a growing list of labelings is an NPL of $C_n+S$. Each solution was shrunk, an NPL of
+it was found with the exact test and added to the list, and the search was repeated until the
+solver reported that no such $S$ exists. At that point every set outside $\Omega_n$ is certified
+NP by a stored labeling. Then RC2 computed $\max\{|S|:S\in\Omega_n\}$.
+For the maximum set returned (the witness), $\gamt$ was recomputed directly, and the SAT test
+confirmed that it is not NP; \chk{p05} recomputes $\gamt$ of each witness once more.
+
+\emph{Re-checks.} For $n\in\{22,26,30\}$ the maximum was re-checked with a different SAT solver
+(Glucose~4) and a totalizer cardinality encoding: there is a set in $\Omega_n$ of size equal to the
+maximum and none of size one more. In addition, $3000$ random sets outside $\Omega_n$ were each
+certified NP by one of the stored labelings. For $n=34$ neither re-check was run. Finally, the
+script \chk{p06} recomputes everything for $n\le22$ in plain Python, without a SAT solver, using
+Corollary~\ref{cor:certificate} for the sets in $\Omega_n$ and a randomized local search, whose
+outputs are checked against the definition, for the sets outside $\Omega_n$.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+% CHECK-TABLE: dfs  (n, |Omega_n|, SAT calls, maximum sets labelled, up to symmetry, time)  -- checked by p05
+\begin{tabular}{rrrrrl}
+$n$ & non-NP sets & SAT calls & max.\ sets & up to symmetry & time\\\hline
+6 & 1 & 0 & 1 & 1 & 0.0 s\\
+10 & 11 & 21 & 5 & 1 & 0.0 s\\
+14 & 281 & 871 & 14 & 1 & 0.1 s\\
+18 & 12523 & 47597 & 36 & 2 & 9.0 s\\
+22 & 922945 & 3857175 & 88 & 3 & 330.8 s (8 processes)\\
+\end{tabular}
+% END-CHECK-TABLE
+\caption{The exhaustive search (DFS). ``Non-NP sets'' is the number of sets $S$ of good chords
+with $C_n+S$ not NP; it equals $|\Omega_n|$, and \chk{p06} obtains the same numbers as
+$|\Omega_n|$ without a SAT solver. ``Max.\ sets'' is the number of these sets of maximum size; in
+each case $S_k$ is among them. The run for $n=18$ with $4$ processes took $3.2$\,s.}\label{tab:dfs}
+\end{table}
+
+\begin{table}[ht]
+\centering
+% CHECK-TABLE: cegar  (n, dominator rows, iterations, labelings, CEGAR time, max |S|, MaxSAT time) -- checked by p05
+\begin{tabular}{rrrrrrr}
+$n$ & rows & iterations & labelings & time & max $|S|$ & MaxSAT time\\\hline
+10 & 10 & 6 & 5 & 0.0 s & 2 & 0.0 s\\
+14 & 56 & 23 & 22 & 0.0 s & 5 & 0.0 s\\
+18 & 234 & 56 & 55 & 0.0 s & 9 & 0.0 s\\
+22 & 902 & 100 & 99 & 0.3 s & 14 & 0.0 s\\
+26 & 3406 & 185 & 184 & 1.5 s & 20 & 0.2 s\\
+30 & 12840 & 302 & 301 & 20.4 s & 27 & 1.9 s\\
+34 & 48586 & 454 & 453 & 382.7 s & 35 & 26.7 s\\
+\end{tabular}
+% END-CHECK-TABLE
+\caption{The CEGAR and MaxSAT computation. ``Rows'' is the number of pairs (parity class, set $X$
+of $k$ vertices of that class) for which $X$ can be adjacent to the whole other class after adding
+good chords.}\label{tab:cegar}
+\end{table}
+
+In every run of every method, no set $S$ with $\gamt(C_n+S)\le n/2$ was found to be non-NP. The
+F-family method used $1,3,27,220$ sets up to symmetry for $n=10,14,18,22$, and none of them was
+non-NP. The total domination number of every maximum witness was $n/2+1$.
+
+\subsection{Hardware and software}
+
+The scripts in \lean{verify/} (DFS, F-family, CEGAR, re-checks) and the Lean check were run on a
+desktop computer with an Intel Core i5-13400F (10 cores, 16 threads) and 16\,GB of memory under
+Windows~11, with Python~3.12 and PySAT (\textbf{TODO}: confirm that the \lean{verify/} runs used
+this machine, and record the Python and PySAT versions). The checks of Section~\ref{sec:checks}
+were run on the same machine with Python~3.12.10 and no packages beyond the standard library.
+
+%======================================================================
+\section{Checks}\label{sec:checks}
+%======================================================================
+
+Every number and every small case stated in this paper is checked by one of the scripts below
+(directory \lean{paper/checks/} of the repository \url{https://github.com/rajay5672/npl-conjecture-19}, each with a \lean{.log} file of its output). They use only the Python standard library. Scripts \chk{p01}--\chk{p04}, \chk{p06}
+and \chk{p07} are independent of the code in \lean{verify/}; \chk{p05} compares this paper with
+the logs of \lean{verify/}.
+
+\begin{itemize}
+\item \chk{p01}: for $1\le k\le40$, the edge set of $G_k$ against a Python copy of the Lean
+relation; Lemma~\ref{lem:nbhd}; Proposition~\ref{prop:Gk}(1)--(3); Remark~\ref{rem:reflection};
+for $k\le2000$, that $3|E(G_k)|>4n$ exactly when $k\ge3$; Table~\ref{tab:family}.
+\item \chk{p02}: Theorem~\ref{thm:notNP} by independent means: an exact search (backtracking over
+the sets of primes dividing each label, without the parity argument) shows that $G_1,G_2,G_3$ have
+no NPL; for $k\le5$, none of the $\binom{n}{n/2}$ vertex sets of size $n/2$ is a total dominating
+set; $\gamt(G_k)=2k+2$ for $k\le9$ via $\tau_E=\tau_O=k+1$; the set $D$ of the proof for $k\le60$;
+and, for $k\le5$, Claims~1--3 and the counting step for every total dominating set of $G_k$.
+\item \chk{p03}: the labelings in the proofs of \cite[Theorem~1, Lemmas~3 and~4]{AFH18}: the
+labeling of $C_n$ is an NPL for $3\le n\le400$, $n\not\equiv2\pmod4$, and fails only at one vertex
+for $n\equiv2\pmod4$; for $n\equiv2\pmod 4$, $6\le n\le130$, and every chord whose forward length
+is not $\equiv1\pmod4$, the labeling of Lemma~3 or~4 is an NPL of $C_n$ plus that chord;
+the number $n(n-6)/8$ of good chords; Lemma~\ref{lem:addedge} on random examples.
+\item \chk{p04}: every quotation from \cite{AFH18} in this paper against the arXiv source (which
+is not redistributed with this paper; \chk{p04} explains how to download it); the
+numbering of the quoted results and their pages in the arXiv PDF; Section~\ref{sec:prop17}
+(both forms of the bound, for $n\le2002$; $C_{10}+\{0,5\}$ and $G_2$); Section~\ref{sec:fig6}
+(our reading of Figure~6: order, size, Hamiltonicity, chord lengths, $\gamt=10$, edge-maximality);
+our reading of three drawings in \cite[Figure~11]{AFH18}; and that there are exactly three
+Hamiltonian graphs of order $10$ that are not NP, up to isomorphism, with $10$, $11$ and $12$
+edges.
+\item \chk{p05}: Tables~\ref{tab:extremal}--\ref{tab:cegar} and the statements in
+Section~\ref{sec:comp} about the runs, against the logs in \lean{verify/} and the independent
+recomputation \chk{p06}.
+\item \chk{p06}: Computational results~\ref{comp:extremal} and~\ref{comp:gammat} for
+$n\le22$, recomputed from scratch in plain Python as described in Section~\ref{sec:methods}.
+\item \chk{p07}: Lemma~\ref{lem:criterion} against brute force (all $32$ chord sets for $n=10$,
+$3470$ sets for $n=14$, $500$ random sets for $n=18$); $\gamt(C_n)$ for $3\le n\le24$; the example
+$C_5$; Remark~\ref{rem:coords} for $k\le25$.
+\item \chk{p08}: the Lean code in this paper occurs in the Lean files in \lean{lean/} (up to line
+breaks); the definitions are identical in both files; the proof file has no \lean{sorry},
+\lean{native\_decide} or \lean{axiom}; the axiom lists and the checksum recorded in
+\lean{lean/\allowbreak VERIFICATION.txt} and in the log of \chk{p09}; the Lean tests of the definitions.
+\item \chk{p09}: the complete compiler output of the Lean re-check of the published proof file
+\lean{lean/\allowbreak npl\_conj19\_full\_proof.lean} (Section~\ref{sec:lean}).
+\item \chk{p10}: the \TeX{} source of this paper (balanced braces and environments, labels and
+references, citations, and that every non-ASCII character is inside a verbatim block and declared
+for pdf\LaTeX{} and Xe\LaTeX).
+\end{itemize}
+
+%======================================================================
+\section{Declaration of generative AI use}\label{sec:ai}
+%======================================================================
+% TODO (author): check the target journal's policy on AI use and adapt this section; no journal
+% allows an AI to be listed as an author.
+
+\emph{Discovery.} The counterexample family $G_k$, the proof that it is not NP, and the Lean
+proofs were found by an automated research pipeline run by the author (its code was itself written
+largely with AI assistance), based on large language models, including Claude (Anthropic), together with the Lean proof checker (\textbf{TODO}
+(author): name the models and versions used for the informal analysis and for writing the Lean
+proofs, and the dates).
+
+\emph{Verification.} The Lean proofs of Theorem~\ref{thm:main} were checked by the Lean kernel, as
+described in Section~\ref{sec:lean}. This check does not depend on any AI system, but its value
+depends on the Lean definitions matching the mathematical ones; Section~\ref{sec:lean} explains the
+match, and a reader should check it. Everything else (the human-readable proofs, the reading of
+\cite{AFH18}, and the computations of Section~\ref{sec:comp}) was checked only by scripts that were
+themselves written by AI, and by AI agents of the same family as the pipeline. No human expert
+has verified the proofs.
+
+\emph{Writing.} This text, including the proofs as written here, was drafted by an AI model
+(Claude Opus~5.5, Anthropic) from the pipeline's notes, the Lean proofs and the logs. The check
+scripts of Section~\ref{sec:checks} were written by the same model, and the scripts in
+\lean{verify/} by AI agents of the pipeline (\textbf{TODO} (author): confirm).
+% TODO (author): describe what you changed when you revise the text.
+
+\emph{Author responsibility.} The author has not yet read and checked the proofs or re-run the
+computations, and does not yet take responsibility for the content. Responsibility will apply
+only after the review marked below, and this section will then state exactly what the author
+checked. The paper will not be submitted to a journal before then.
+
+\textbf{TODO: author review and sign-off.}
+
+%======================================================================
+\begin{thebibliography}{AEMFFLSWY04}
+%======================================================================
+
+\bibitem[AEMFFLSWY04]{AEMFFLSWY04}
+D. Archdeacon, J. Ellis-Monaghan, D. Fisher, D. Froncek, P.~C.~B. Lam, S. Seager, B. Wei and
+R. Yuster,
+\emph{Some remarks on domination},
+J. Graph Theory \textbf{46} (2004), no.~3, 207--210, doi:10.1002/jgt.20000.
+
+\bibitem[AFH18]{AFH18}
+J. Asplund, N.~B. Fox and A. Hamm,
+\emph{New perspectives on neighborhood-prime labelings of graphs},
+arXiv:1804.02473 (v1, 6 April 2018); published in J. Combin. Math. Combin. Comput.
+\textbf{115} (2020), 3--34 (according to zbMATH, Zbl 1466.05191).
+\textbf{TODO}: verify the journal reference against the journal itself.
+
+\bibitem[CF18]{CF18}
+M. Cloys and N.~B. Fox,
+\emph{Neighborhood-prime labelings of trees and other classes of graphs},
+arXiv:1801.01802 (2018).
+\textbf{TODO}: verify title and authors' names, and whether it has been published.
+
+\bibitem[DW22]{DW22}
+E.~A. Donovan and L.~W. Wiglesworth,
+\emph{Graph labelings: a prime area to explore},
+in: E.~E. Goldwyn, S. Ganzell and A. Wootton (eds.), Mathematics Research for the Beginning
+Student, Volume~1, Foundations for Undergraduate Research in Mathematics, Springer, Cham, 2022,
+pp.~81--111, doi:10.1007/978-3-031-08560-4\_4.
+
+\bibitem[Gal26]{Gal26}
+J.~A. Gallian,
+\emph{A dynamic survey of graph labeling},
+Electron. J. Combin., Dynamic Survey DS6, 29th edition (November 6, 2026).
+
+\bibitem[HY13]{HY13}
+M.~A. Henning and A. Yeo,
+\emph{Total Domination in Graphs},
+Springer Monographs in Mathematics, Springer, New York, 2013.
+
+\bibitem[IMM18]{PySAT18}
+A. Ignatiev, A. Morgado and J. Marques-Silva,
+\emph{PySAT: a Python toolkit for prototyping with SAT oracles},
+in: Theory and Applications of Satisfiability Testing -- SAT 2018, Lecture Notes in Comput. Sci.
+\textbf{10929}, Springer, Cham, 2018, pp.~428--437, doi:10.1007/978-3-319-94144-8\_26.
+\textbf{TODO}: verify the volume number.
+
+\bibitem[IMM19]{RC2}
+A. Ignatiev, A. Morgado and J. Marques-Silva,
+\emph{RC2: an efficient MaxSAT solver},
+J. Satisf. Boolean Model. Comput. \textbf{11} (2019), no.~1, 53--64, doi:10.3233/sat190116.
+
+\bibitem[Mat20]{Mathlib20}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs
+(CPP 2020), ACM, New York, 2020, pp.~367--381, doi:10.1145/3372885.3373824.
+
+\bibitem[MU21]{MU21}
+L. de Moura and S. Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in: Automated Deduction -- CADE 28, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, Cham,
+2021, pp.~625--635, doi:10.1007/978-3-030-79876-5\_37.
+\textbf{TODO}: verify the volume number.
+
+\bibitem[PK21]{PK21}
+S.~K. Patel and A.~N. Kansagara,
+\emph{Neighborhood-prime labeling of snake graphs},
+Acta Math. Univ. Comenian. (N.S.) \textbf{90} (2021), no.~4, 353--376.
+
+\bibitem[PSV20]{PSV20}
+K. Palani, G. Suganya and T.~M. Velammal,
+\emph{Neighborhood-prime labeling of grid, torus and some inflated graphs},
+Adv. Math. Sci. J. \textbf{9} (2020), no.~5, 2673--2685, doi:10.37418/amsj.9.5.29.
+
+\bibitem[PS15]{PS15}
+S.~K. Patel and N.~P. Shrimali,
+\emph{Neighborhood-prime labeling},
+Int. J. Math. Soft Comput. \textbf{5} (2015), no.~2, 135--143.
+\textbf{TODO}: verify against the journal (details taken from the bibliography of \cite{AFH18}
+and from \cite{Gal26}).
+
+\bibitem[ST19]{ST19}
+N.~P. Shrimali and S.~T. Trivedi,
+\emph{Gaussian neighborhood-prime labeling of graphs containing Hamiltonian cycle},
+Math. J. Interdiscip. Sci. \textbf{7} (2019), no.~2, 161--165, doi:10.15415/mjis.2019.72021.
+
+\end{thebibliography}
+
+\end{document}

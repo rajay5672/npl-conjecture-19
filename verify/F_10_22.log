@@ -1,0 +1,12 @@
+n=10 k=2: good chords=5; dominator rows=10; |F| up to symmetry=1 (sizes [2]); F members that are NOT NP: 0 [F 0.0s, SAT 0.0s]
+   max |Omega set| = 2 -> max edges non-NP Hamiltonian = 12; formula n+(n^2-36)/32 = 12; witness gamma_t=6 (n/2=5), witness SAT-NP=False
+   optimal sets enumerated (labelled, cap 300) = 5; up to symmetry = 1; G_k among them: True  [total 0.0s]
+n=14 k=3: good chords=14; dominator rows=56; |F| up to symmetry=3 (sizes [2, 3]); F members that are NOT NP: 0 [F 0.0s, SAT 0.0s]
+   max |Omega set| = 5 -> max edges non-NP Hamiltonian = 19; formula n+(n^2-36)/32 = 19; witness gamma_t=8 (n/2=7), witness SAT-NP=False
+   optimal sets enumerated (labelled, cap 300) = 14; up to symmetry = 1; G_k among them: True  [total 0.0s]
+n=18 k=4: good chords=27; dominator rows=234; |F| up to symmetry=27 (sizes [2, 3, 4]); F members that are NOT NP: 0 [F 0.0s, SAT 0.0s]
+   max |Omega set| = 9 -> max edges non-NP Hamiltonian = 27; formula n+(n^2-36)/32 = 27; witness gamma_t=10 (n/2=9), witness SAT-NP=False
+   optimal sets enumerated (labelled, cap 300) = 36; up to symmetry = 2; G_k among them: True  [total 0.0s]
+n=22 k=5: good chords=44; dominator rows=902; |F| up to symmetry=220 (sizes [2, 3, 4, 5]); F members that are NOT NP: 0 [F 0.2s, SAT 0.1s]
+   max |Omega set| = 14 -> max edges non-NP Hamiltonian = 36; formula n+(n^2-36)/32 = 36; witness gamma_t=12 (n/2=11), witness SAT-NP=False
+   optimal sets enumerated (labelled, cap 300) = 88; up to symmetry = 3; G_k among them: True  [total 0.4s]

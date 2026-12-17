@@ -1,0 +1,3 @@
+n=22: (a) 3000 random sets outside Omega, not certified by a saved labelling: 0 [0.5s]
+   (b) exists S with gamma_t>n/2 and |S| >= 15: False (expected False) [0.0s]
+   (b) exists S with gamma_t>n/2 and |S| >= 14: True (expected True) [0.0s]

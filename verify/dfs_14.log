@@ -1,0 +1,6 @@
+n=14 k=3 good chords=14 nonNP sets per size=[1, 14, 63, 112, 77, 14] total=281 SAT calls=871 time=0.1s
+  max chords in a non-NP set = 5  -> max edges of non-NP Hamiltonian graph = 19; formula n+(n^2-36)/32 = 19; number of maximum sets (labelled) = 14
+  maximum sets up to rotation/reflection: 1
+    [(0, 5), (0, 9), (1, 6), (1, 10), (5, 10)]
+  G_k is among the maximum sets: True
+  non-NP sets with gamma_t <= n/2 (counterexamples to the iff): 0

@@ -1,0 +1,13 @@
+﻿Output of `lake env lean test_a.lean`, where test_a.lean = definitions of npl_conj19_false.lean
+(built with make_lean_test.py) + lean_tests.lean.in. All kernel `decide` examples compiled.
+
+[true, true, true, false, true, true, true, false]      -- NP: C3 C4 C5 C6 C7 P4 K2 Gk1  (expected T T T F T T T F)
+[false, true, true, true, true, false]                  -- Ham: P4 C5 C6 Gk1 K2 C1      (expected F T T T T F)
+[[1, 5, 9], [0, 2, 6], [1, 3], [2, 4], [3, 5], [0, 4, 6], [1, 5, 7], [6, 8], [7, 9], [0, 8]]   -- Gk 2 neighbours (= Python)
+[4, 4, 2, 2, 2, 4, 3, 2, 2, 3, 4, 2, 2, 2]              -- Gk 3 degrees (= Python)
+[12, 19, 27, 36]                                        -- |E(Gk k)|, k = 2..5 (= Python, = n + (k-1)(k+2)/2)
+[4, 12, 24, 38, 54, 72]                                 -- 2n + (k-1)(k+2), k = 0..5 (ℕ subtraction at k = 0)
+[true, true]                                            -- identity order is Hamiltonian for Gk 2, Gk 3
+true                                                    -- no 5 vertices of Gk 2 meet every neighbourhood
+true                                                    -- no 7 vertices of Gk 3 meet every neighbourhood
+false                                                   -- control: C8 does have such a 4-set

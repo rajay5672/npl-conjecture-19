@@ -1,0 +1,63 @@
+== (1) quotations and numbering
+  [OK]   Theorem 1: quoted text occurs verbatim in the arXiv v1 source
+  [OK]   Lemma 3: quoted text occurs verbatim in the arXiv v1 source
+  [OK]   Lemma 4: quoted text occurs verbatim in the arXiv v1 source
+  [OK]   edge addition: quoted text occurs verbatim in the arXiv v1 source
+  [OK]   Proposition 17: quoted text occurs verbatim in the arXiv v1 source
+  [OK]   Prop 17 proof: quoted text occurs verbatim in the arXiv v1 source
+  [OK]   Conjecture 19: quoted text occurs verbatim in the arXiv v1 source
+  [OK]   Figure 6 text: quoted text occurs verbatim in the arXiv v1 source
+  [OK]   Conjecture 29: quoted text occurs verbatim in the arXiv v1 source
+  [OK]   Figure 6 program: quoted text occurs verbatim in the arXiv v1 source
+  [OK]   NPL definition: quoted text occurs verbatim in the arXiv v1 source
+  [OK]   Theorem 1: main.tex quotes exactly this text
+  [OK]   Lemma 3: main.tex quotes exactly this text
+  [OK]   Lemma 4: main.tex quotes exactly this text
+  [OK]   edge addition: main.tex quotes exactly this text
+  [OK]   Proposition 17: main.tex quotes exactly this text
+  [OK]   Prop 17 proof: main.tex quotes exactly this text
+  [OK]   Conjecture 19: main.tex quotes exactly this text
+  [OK]   Figure 6 text: main.tex quotes exactly this text
+  [OK]   Figure 6 program: main.tex quotes exactly this text
+  [OK]   source label Hamiltonian: ('theorem', 1) == ('theorem', 1)
+  [OK]   source label HamChord4k: ('lemma', 3) == ('lemma', 3)
+  [OK]   source label oddCycle: ('lemma', 4) == ('lemma', 4)
+  [OK]   source label ham_max_edges: ('proposition', 17) == ('proposition', 17)
+  [OK]   source label ham_min_edges: ('conjecture', 19) == ('conjecture', 19)
+  [OK]   source label small_thm: ('theorem', 21) == ('theorem', 21)
+  [OK]   source label mindeg3: ('conjecture', 29) == ('conjecture', 29)
+  [OK]   Figure 6 = cong_sharp_example, Figure 11 = non_np_graphs ({'GPgraph': 1, 'GPlastcase': 2, 'GenPetOddCycle': 3, 'grids1': 4, 'grids2': 5, 'cong_sharp_example': 6, 'example_npl': 7, 'union_of_stars': 8, 'lobster_ex': 9, 'code': 10, 'non_np_graphs': 11})
+  PDF pages: Theorem 1 [3] Lemma 3 [3] Lemma 4 [4] Proposition 17 [9] Conjecture 19 [9] Figure 6 [10] Theorem 21 [11] Figure 11 [21] Conjecture 29 [12] observations [2] [3]
+  [OK]   PDF: Thm 1 p.3, Lem 3 p.3, Lem 4 p.4, Prop 17 p.9, Conj 19 p.9, Fig 6 p.10, Thm 21 p.11, Fig 11 p.21
+  [OK]   the arXiv PDF has 21 pages (22 form-feed chunks)
+== (2) Proposition 17: stated bound versus the bound proved
+  n=6: n + n*floor((n-6)/8) = 6, n + n(n-6)/8 = 6, |E(G_k)| = 6, n + n/3 = 8.00
+  n=10: n + n*floor((n-6)/8) = 10, n + n(n-6)/8 = 15, |E(G_k)| = 12, n + n/3 = 13.33
+  n=14: n + n*floor((n-6)/8) = 28, n + n(n-6)/8 = 28, |E(G_k)| = 19, n + n/3 = 18.67
+  n=18: n + n*floor((n-6)/8) = 36, n + n(n-6)/8 = 45, |E(G_k)| = 27, n + n/3 = 24.00
+  n=22: n + n*floor((n-6)/8) = 66, n + n(n-6)/8 = 66, |E(G_k)| = 36, n + n/3 = 29.33
+  n=26: n + n*floor((n-6)/8) = 78, n + n(n-6)/8 = 91, |E(G_k)| = 46, n + n/3 = 34.67
+  n=30: n + n*floor((n-6)/8) = 120, n + n(n-6)/8 = 120, |E(G_k)| = 57, n + n/3 = 40.00
+  n=34: n + n*floor((n-6)/8) = 136, n + n(n-6)/8 = 153, |E(G_k)| = 69, n + n/3 = 45.33
+  [OK]   the two forms agree for n = 6 (mod 8)
+  [OK]   for n = 2 (mod 8) the stated bound is smaller by n/2
+  [OK]   n = 2 (mod 4), 6 <= n <= 2002: |E(G_k)| exceeds the stated bound only for n in [10]
+  [OK]   |E(G_k)| <= n + n(n-6)/8 for all n = 2 (mod 4) <= 2002
+  [OK]   n=10: 10 vs 15; n=18: 36 vs 45
+  [OK]   C_10 + {0,5}: Hamiltonian, 11 edges > 10, gamma_t = 6 > 5, no NPL (signature search)
+  [OK]   G_2 = C_10 + {0,5} + {1,6}: Hamiltonian, 12 edges > 10, gamma_t = 6 > 5, no NPL (signature search)
+== (3) Figure 6 of [AFH], as we read the drawing
+  [OK]   18 vertices, 21 hexagon-chain edges + 3 diagonals = 24 edges = n + n/3
+  [OK]   the outer boundary U0 T1 U1 T2 ... L1 B1 L0 is a Hamiltonian cycle
+  chords along this cycle: [(2, 15), (4, 13), (6, 11), (3, 16), (5, 14), (7, 12)]  forward lengths: [13, 9, 5, 13, 9, 5]
+  [OK]   graph = C_18 + 6 chords, all of forward length = 1 (mod 4)
+  [OK]   gamma_t = 5+5 = 10 > 9: not NP (Lemma 2.6); G_4 has 27 edges
+  [OK]   Figure 6 is not isomorphic to G_4 (different edge counts)
+  [OK]   edge-maximal: each of the 129 graphs (Figure 6) + e has a verified NPL (129 found by local search)
+== (4) Figure 11 of [AFH]: the three Hamiltonian graphs of order 10, as we read the drawing
+  [OK]   row 2, panel 6 (figure-eight drawing) is C_10
+  [OK]   row 3, panel 1 (two hexagons sharing an edge) is C_10 + {0,5}, 11 edges
+  [OK]   row 2, panel 5 (two pentagon arcs joined by two verticals and a cross) is G_2, 12 edges
+  [OK]   if the panel also had the edge d-e, the graph would be NP (so the reading without d-e is the consistent one)
+  [OK]   computed: exactly three non-NP Hamiltonian graphs of order 10 up to isomorphism (10, 11, 12 edges)
+ALL OK

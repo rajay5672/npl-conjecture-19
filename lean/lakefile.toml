@@ -1,0 +1,7 @@
+# Build: run `lake exe cache get`, then `lake env lean npl_conj19_full_proof.lean` (in this directory).
+name = "npl_conj19"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "0df444a360eaa60ab8c11dca51a86af692955474"

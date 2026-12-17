@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conjecture 19 counterexample</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code'],throwOnError:false})"></script>
+<style>
+:root { --ink:#1b1b1f; --muted:#55575f; --rule:#c9cbd2; --cyc:#7a7d86; --chord:#c2410c;
+        --box:#f4f5f8; --accent:#1e3a8a; --lean:#eef6ef; --leanrule:#5b8a63; }
+@page { size: Letter; margin: 13mm 15mm 13mm 15mm; }
+* { box-sizing: border-box; }
+html, body { background:#ffffff; color:var(--ink); margin:0; }
+body { font-family: "KaTeX_Main", Georgia, "Times New Roman", serif; font-size: 10.0pt; line-height: 1.33;
+       -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media screen { body { padding: 16px; max-width: 200mm; margin: 0 auto; } }
+.katex { font-size: 1.04em; }
+.thm, .lean, .quote, li, table, .fig { break-inside: avoid; }
+h1 { font-size: 15.5pt; line-height: 1.2; margin: 0 0 3pt 0; font-weight: bold; }
+.meta { color: var(--muted); font-size: 9.6pt; margin-bottom: 6pt; border-bottom: 1px solid var(--rule); padding-bottom: 5pt; }
+h2 { font-size: 11pt; margin: 8pt 0 3pt 0; color: var(--accent); font-variant: small-caps; letter-spacing: .02em; }
+p { margin: 0 0 4.5pt 0; text-align: justify; hyphens: auto; }
+.quote { border-left: 3px solid var(--accent); background: var(--box); padding: 4pt 8pt; margin: 4pt 0 6pt 0; }
+.thm { border: 1.2px solid var(--ink); padding: 5pt 8pt; margin: 5pt 0 6pt 0; }
+.thm p:last-child, .quote p:last-child, .lean p:last-child { margin-bottom: 0; }
+.lbl { font-weight: bold; font-style: normal; }
+.it { font-style: italic; }
+.fig { float: right; width: 66mm; margin: 0 0 3pt 8pt; text-align: center; }
+.gk { width: 64mm; height: auto; display: block; margin: 0 auto; }
+.vl { font-family: "KaTeX_Main", Georgia, serif; font-size: 10.5px; fill: var(--ink); }
+.cap { font-size: 8.6pt; color: var(--muted); line-height: 1.25; text-align: left; }
+table { border-collapse: collapse; font-size: 9.2pt; }
+th, td { padding: 1.4pt 5pt; text-align: right; }
+thead th { border-bottom: 1px solid var(--ink); }
+.tl { text-align: left; }
+table.ext { margin: 3pt 0 4pt 0; }
+table.ext th:first-child, table.ext td:first-child { text-align: left; padding-right: 8pt; }
+table.ext th:not(:first-child), table.ext td:not(:first-child) { width: 11.5mm; }
+table.ext tr.hdr th { border-bottom: 1px solid var(--ink); }
+ol { margin: 2pt 0 4pt 0; padding-left: 15pt; }
+li { margin-bottom: 2.5pt; text-align: justify; }
+.lean { background: var(--lean); border: 1.2px solid var(--leanrule); padding: 5pt 8pt; margin: 6pt 0; }
+.lean h2 { margin-top: 0; color: #2f5d37; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 8.9pt; }
+.small { font-size: 8.8pt; color: var(--muted); }
+.foot { border-top: 1px solid var(--rule); margin-top: 6pt; padding-top: 4pt; font-size: 8.8pt; color: var(--muted); }
+.foot p { margin-bottom: 2.5pt; }
+.pb { break-before: page; }
+.clear { clear: both; }
+.legend { display:inline-block; width:8px; height:8px; border-radius:50%; border:1.2px solid var(--ink); vertical-align: middle; margin: 0 2px 1px 4px; }
+.sw { display:inline-block; width:14px; height:0; border-top:2px solid var(--chord); vertical-align: middle; margin: 0 2px 2px 4px; }
+.sw.c { border-top-color: var(--cyc); }
+</style></head>
+<body>
+
+<h1>Dense Hamiltonian graphs that are not neighborhood-prime:<br>a counterexample to Conjecture 19 of Asplund, Fox and Hamm</h1>
+<div class="meta">Rahul Iyengar &nbsp;·&nbsp; Draft, December 2026 &nbsp;·&nbsp; Two-page summary of the paper in <code>paper/main.pdf</code> of this repository</div>
+
+<h2>The question</h2>
+<p>A <span class="it">neighborhood-prime labeling</span> (NPL) of a graph $G$ of order $n$ is a bijection
+$f\colon V(G)\to\{1,\dots,n\}$ such that $\gcd\{f(u) : u\in N(v)\}=1$ for every vertex $v$ of degree greater than $1$;
+$G$ is <span class="it">neighborhood-prime</span> (NP) if it has one. Asplund, Fox and Hamm [AFH] proved that every
+Hamiltonian graph of order $n\not\equiv 2 \pmod 4$ is NP; the cycle $C_n$ with $n\equiv2\pmod4$ is not (Patel and Shrimali).
+For $n\equiv 2\pmod 4$ they conjectured that a few extra edges already force an NPL:</p>
+<div class="quote"><p><span class="lbl">Conjecture 19</span> [AFH]. &ldquo;A Hamiltonian graph with more than $n+\frac{n}{3}$ edges is neighborhood-prime.&rdquo;</p></div>
+<p>Their Figure&nbsp;6 is a Hamiltonian graph of order $18$ with $24=n+n/3$ edges that is not NP;
+they note that it would be a sharp example if the conjecture held.</p>
+
+<div class="thm"><p><span class="lbl">Theorem.</span> <span class="it">For every $k\ge 3$ the graph $G_k$ defined below is Hamiltonian, has order $n=4k+2$, has</span>
+$$|E(G_k)| \;=\; n+\frac{(k-1)(k+2)}{2} \;=\; n+\frac{n^2-36}{32} \;>\; n+\frac n3$$
+<span class="it">edges, and is not neighborhood-prime. So Conjecture 19 is false for every order $n\equiv 2\pmod 4$ with $n\ge 14$.</span></p></div>
+<p>For orders $n\le 13$ the conjecture is true (by [AFH] and a check of the $32$ chord sets for $n=10$), so $14$ is the smallest order of a counterexample. The excess over
+$n+n/3$ grows like $n^2/32$: no threshold of the form $n+cn$ can work.</p>
+
+<h2>The graphs $G_k$</h2>
+<div class="fig">
+<svg class="gk" viewBox="0 0 260 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The graph G_4: an 18-cycle with 9 chords">
+<circle cx="130" cy="128" r="92" fill="none" stroke="var(--cyc)" stroke-width="1.6"/>
+<line x1="130.0" y1="36.0" x2="220.6" y2="144.0" stroke="var(--chord)" stroke-width="1.5"/>
+<line x1="130.0" y1="36.0" x2="130.0" y2="220.0" stroke="var(--chord)" stroke-width="1.5"/>
+<line x1="130.0" y1="36.0" x2="39.4" y2="144.0" stroke="var(--chord)" stroke-width="1.5"/>
+<line x1="161.5" y1="41.5" x2="209.7" y2="174.0" stroke="var(--chord)" stroke-width="1.5"/>
+<line x1="161.5" y1="41.5" x2="98.5" y2="214.5" stroke="var(--chord)" stroke-width="1.5"/>
+<line x1="161.5" y1="41.5" x2="39.4" y2="112.0" stroke="var(--chord)" stroke-width="1.5"/>
+<line x1="220.6" y1="144.0" x2="98.5" y2="214.5" stroke="var(--chord)" stroke-width="1.5"/>
+<line x1="220.6" y1="144.0" x2="39.4" y2="112.0" stroke="var(--chord)" stroke-width="1.5"/>
+<line x1="130.0" y1="220.0" x2="39.4" y2="112.0" stroke="var(--chord)" stroke-width="1.5"/>
+<circle cx="130.0" cy="36.0" r="4.6" fill="#ffffff" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="130.0" y="25.6" text-anchor="middle" class="vl">0</text>
+<circle cx="161.5" cy="41.5" r="4.6" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="166.3" y="32.0" text-anchor="middle" class="vl">1</text>
+<circle cx="189.1" cy="57.5" r="4.6" fill="#ffffff" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="198.1" y="50.4" text-anchor="middle" class="vl">2</text>
+<circle cx="209.7" cy="82.0" r="4.6" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="221.8" y="78.6" text-anchor="middle" class="vl">3</text>
+<circle cx="220.6" cy="112.0" r="4.6" fill="#ffffff" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="234.4" y="113.2" text-anchor="middle" class="vl">4</text>
+<circle cx="220.6" cy="144.0" r="4.6" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="234.4" y="150.0" text-anchor="middle" class="vl">5</text>
+<circle cx="209.7" cy="174.0" r="4.6" fill="#ffffff" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="221.8" y="184.6" text-anchor="middle" class="vl">6</text>
+<circle cx="189.1" cy="198.5" r="4.6" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="198.1" y="212.8" text-anchor="middle" class="vl">7</text>
+<circle cx="161.5" cy="214.5" r="4.6" fill="#ffffff" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="166.3" y="231.2" text-anchor="middle" class="vl">8</text>
+<circle cx="130.0" cy="220.0" r="4.6" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="130.0" y="237.6" text-anchor="middle" class="vl">9</text>
+<circle cx="98.5" cy="214.5" r="4.6" fill="#ffffff" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="93.7" y="231.2" text-anchor="middle" class="vl">10</text>
+<circle cx="70.9" cy="198.5" r="4.6" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="61.9" y="212.8" text-anchor="middle" class="vl">11</text>
+<circle cx="50.3" cy="174.0" r="4.6" fill="#ffffff" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="38.2" y="184.6" text-anchor="middle" class="vl">12</text>
+<circle cx="39.4" cy="144.0" r="4.6" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="25.6" y="150.0" text-anchor="middle" class="vl">13</text>
+<circle cx="39.4" cy="112.0" r="4.6" fill="#ffffff" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="25.6" y="113.2" text-anchor="middle" class="vl">14</text>
+<circle cx="50.3" cy="82.0" r="4.6" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="38.2" y="78.6" text-anchor="middle" class="vl">15</text>
+<circle cx="70.9" cy="57.5" r="4.6" fill="#ffffff" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="61.9" y="50.4" text-anchor="middle" class="vl">16</text>
+<circle cx="98.5" cy="41.5" r="4.6" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.3"/>
+<text x="93.7" y="32.0" text-anchor="middle" class="vl">17</text>
+</svg>
+<div class="cap"><b>$G_4$</b> ($n=18$, $27$ edges). <span class="sw c"></span>Hamiltonian cycle $0,1,\dots,17$;
+<span class="sw"></span>the $9$ chords. <span class="legend" style="background:#fff"></span>even,
+<span class="legend" style="background:var(--ink)"></span>odd vertices; every edge joins an even and an odd vertex.</div>
+</div>
+<p>Let $k\ge1$ and $n=4k+2$. The vertices of $G_k$ are $0,1,\dots,n-1$. The edges are the $n$ edges $\{v,v+1\}$
+(mod $n$) of the Hamiltonian cycle $0,1,\dots,n-1$, together with the chords</p>
+$$\{0,\;4i+1\}\ \ (1\le i\le k-1)\quad\text{and}\quad \{4i+1,\;4j+2\}\ \ (0\le i&lt;j\le k-1).$$
+<p>That is $k-1+\binom k2=\frac{(k-1)(k+2)}2$ chords. Each joins an even and an odd vertex, so $G_k$ is bipartite.
+The smallest counterexample is $G_3$: $C_{14}$ with the chords $\{0,5\},\{0,9\},\{1,6\},\{1,10\},\{5,10\}$, so
+$19>18.67$ edges. The figure shows $G_4$, which has the same order as Figure 6 of [AFH] but $27$ edges instead of $24$.</p>
+<table class="ext"><tr class="hdr"><th>$k$</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr><tr><td>$n=4k+2$</td><td>14</td><td>18</td><td>22</td><td>26</td><td>30</td><td>34</td></tr><tr><td>$|E(G_k)|$</td><td><b>19</b></td><td><b>27</b></td><td><b>36</b></td><td><b>46</b></td><td><b>57</b></td><td><b>69</b></td></tr><tr><td>$n+n/3$</td><td>18.67</td><td>24</td><td>29.33</td><td>34.67</td><td>40</td><td>45.33</td></tr></table>
+<p class="small" style="margin-top:0">Edge counts of $G_k$ against the threshold of Conjecture 19 (rounded to two decimals).</p>
+
+<div class="clear"></div>
+
+<h2>Why $G_k$ has no neighborhood-prime labeling</h2>
+<ol>
+<li><span class="lbl">Parity.</span> All degrees in $G_k$ are at least $2$. In an NPL the labels of a neighborhood cannot all be
+even (their gcd would be divisible by $2$), so every neighborhood $N(v)$ contains an odd label. The $n/2=2k+1$
+vertices with odd labels therefore form a set $T$ that meets every neighborhood (a <span class="it">total dominating set</span>).
+This is the argument [AFH] used for their Figure 6.</li>
+<li><span class="lbl">Blocks.</span> Split the vertices into $\{0\}$, $\{1\}$ and the $k$ blocks
+$B_i=\{4i+2,\,4i+3,\,4i+4,\,4i+5\}$ ($0\le i\le k-1$). The vertices $4i+3$ and $4i+4$ have degree $2$, with disjoint
+neighborhoods $\{4i+2,4i+4\}$ and $\{4i+3,4i+5\}$. So every block contains at least <span class="it">two</span> vertices of $T$.</li>
+<li><span class="lbl">The extra vertices.</span> If $1\notin T$, let $4s+1$ be the smallest vertex of the form $4i+1$ in $T$
+(one exists, since $N(0)=\{1,5,\dots,4k+1\}$). Then $s\ge1$. Since $N(4s-2)=\{4s-1\}\cup\{1,5,\dots,4s-3\}$, the
+vertex $4s-1$ is in $T$. So block $B_{s-1}$ contains both of its odd vertices $4s-1$ and $4s+1$, and also one even vertex:
+three vertices of $T$. If $0\notin T$, the mirror argument (the automorphism $v\mapsto 1-v$) gives a block with three
+vertices of $T$. If both happen in the same block, that block lies entirely in $T$.</li>
+<li><span class="lbl">Counting.</span> In every case $|T|\ \ge\ 2k+[0\in T]+[1\in T]+[0\notin T]+[1\notin T]\ =\ 2k+2$.
+But an NPL has only $2k+1$ odd labels. So $G_k$ has no NPL, for every $k\ge1$. The complete proof takes half a page.</li>
+</ol>
+
+<h2>Proposition 17 of [AFH], and the true order of growth</h2>
+<p>[AFH, Proposition 17] states that a Hamiltonian graph of order $n$ with more than $n\lfloor\frac{n-6}{8}\rfloor+n$ edges
+is NP. As stated, this fails for $n=10$: the bound is $10$, but $G_2$ ($C_{10}$ with the chords $\{0,5\},\{1,6\}$) is
+Hamiltonian, has $12$ edges and is not NP. The proof in [AFH] gives the bound $n+n(n-6)/8$ (without the floor), and that bound is correct.
+So, for $n\equiv 2\pmod 4$, the largest number $M(n)$ of edges of a Hamiltonian graph of order $n$ that is not NP satisfies
+$$n+\frac{n^2-36}{32}\ \le\ M(n)\ \le\ n+\frac{n(n-6)}{8}.$$
+The lower bound comes from $G_k$. Both bounds are quadratic in $n$; Conjecture 19 would have made $M(n)$ linear.</p>
+
+<h2>Computations (computed, not proved)</h2>
+<p>An exhaustive search ($n\le22$, repeated without a SAT solver) and a SAT/MaxSAT search ($26\le n\le34$; for $n=34$ a single
+solver run) give the following values of $M(n)$. They equal $n+(n^2-36)/32$, so $G_k$ appears to be extremal.</p>
+<table class="ext">
+<tr class="hdr"><th>$n$</th><th>6</th><th>10</th><th>14</th><th>18</th><th>22</th><th>26</th><th>30</th><th>34</th></tr>
+<tr><td>$M(n)$, computed</td><td>6</td><td>12</td><td>19</td><td>27</td><td>36</td><td>46</td><td>57</td><td>69</td></tr>
+<tr><td>$n+n/3$</td><td>8</td><td>13.33</td><td>18.67</td><td>24</td><td>29.33</td><td>34.67</td><td>40</td><td>45.33</td></tr>
+</table>
+<p>In the same range, a Hamiltonian graph of order $n$ turned out to be NP exactly when its total domination number is at most $n/2$.</p>
+<div class="quote"><p><span class="lbl">New conjecture.</span> For every $n\equiv2\pmod4$ with $n\ge6$, every Hamiltonian graph of order $n$
+with more than $n+\frac{n^2-36}{32}$ edges is neighborhood-prime. (By $G_k$, this would be sharp.
+It is stated in Lean, without proof, in <code>lean/conjecture_extremal_statement.lean</code>.)</p></div>
+
+<div class="lean">
+<h2>Formally verified in Lean 4</h2>
+<p>The file <code>lean/npl_conj19_full_proof.lean</code> contains the definitions and all the proofs. It has no <code>sorry</code>,
+no <code>native_decide</code> and no <code>axiom</code> declarations. Main theorems:</p>
+<p style="margin-left:8pt"><code>Gk_not_neighborhoodPrime</code>: for $k\ge2$, $G_k$ is not NP;<br>
+<code>Gk_hamiltonian_and_edge_count</code>: for $k\ge3$, $G_k$ is Hamiltonian and $2|E(G_k)|=2n+(k-1)(k+2)$;<br>
+<code>npl_conj19_false</code>: for $k\ge3$ there is a Hamiltonian graph on $4k+2$ vertices with $4n&lt;3|E|$ that is not NP.</p>
+<p>Lean 4.33.1 (toolchain <code>leanprover/lean4:v4.33.1</code>), Mathlib commit <code>0df444a360eaa60ab8c11dca51a86af692955474</code>.
+For each of the three theorems, <code>#print axioms</code> reports only <code>[propext, Classical.choice, Quot.sound]</code>, the standard axioms.
+The check was run on December 16, 2026 and took 316 s; details and the SHA-256 checksum are in <code>lean/VERIFICATION.txt</code>.
+The kernel checks the proofs. Whether the Lean definitions match the ones above must be checked by reading them (Section 6 of the paper).</p>
+</div>
+
+<div class="foot">
+<p><b>Reference.</b> [AFH] J. Asplund, N. B. Fox, A. Hamm, <i>New perspectives on neighborhood-prime labelings of graphs</i>,
+arXiv:1804.02473 (2018); J. Combin. Math. Combin. Comput. 115 (2020) 3&ndash;34. Numbering and quotations follow arXiv v1.
+A literature search in December 2026 found no earlier counterexample. That search covered arXiv, the works citing [AFH] in OpenAlex,
+and Gallian&rsquo;s <i>Dynamic Survey of Graph Labeling</i>, 29th ed.; the paper describes its limits.</p>
+<p><b>AI use.</b> The counterexample and the proofs were found by an AI-assisted theorem-proving pipeline run by the author
+(Claude models, Anthropic); the Lean proofs were checked by the Lean kernel. This summary and the paper were written by an AI model
+from the pipeline&rsquo;s output. No human expert has yet verified the proofs; the author&rsquo;s review is in progress. Not peer reviewed.</p>
+</div>
+</body></html>

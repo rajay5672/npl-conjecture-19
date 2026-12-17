@@ -1,0 +1,14 @@
+== (1) AFH Theorem 1 labelling of C_n, 3 <= n <= 400
+  [OK]   NPL of C_n for every n != 2 (mod 4)
+  [OK]   for n = 2 (mod 4) it is a bijection failing only at v_n, where the gcd is 2
+  labels for n = 5: [3, 1, 4, 2, 5]  n = 7: [4, 1, 5, 2, 6, 3, 7]  n = 8: [5, 1, 6, 2, 7, 3, 8, 4]
+== (2) AFH Lemmas 3 and 4: chords of length != 1 (mod 4), n = 2 (mod 4), 6 <= n <= 130
+  [OK]   1584 chords: the proof's labelling is a verified NPL of C_n + chord
+  [OK]   for d = 1 (mod 4) both cycles closed by the chord have length = 2 (mod 4)
+== (3) number of chords of forward length = 1 (mod 4)
+  [OK]   |good chords| = n(n-6)/8 = (2k+1)(k-1) for n = 6, 10, ..., 202
+  values n = 6..34: [(6, 0), (10, 5), (14, 14), (18, 27), (22, 44), (26, 65), (30, 90), (34, 119)]
+  [OK]   0, 5, 14, 27, 44, 65, 90, 119
+== (4) Lemma 2.5 sanity check: adding edges between vertices of degree >= 2 keeps an NPL
+  [OK]   1000 random edge additions to C_n (n in 8, 9, 12, 16, 20): the AFH labelling stays an NPL
+ALL OK
