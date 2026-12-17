@@ -189,3 +189,8 @@ arXiv:1804.02473 (v1, 6 April 2018). Published in J. Combin. Math. Combin. Compu
 R. Iyengar, *Dense Hamiltonian graphs that are not neighborhood-prime: a counterexample to a
 conjecture of Asplund, Fox and Hamm*, draft, December 2026,
 https://github.com/rajay5672/npl-conjecture-19.
+
+## License
+
+- Code (Python and shell scripts, Lean files and the Lean project files): [MIT](LICENSE).
+- Paper, PDFs, text, data and logs: [CC BY 4.0](LICENSE-CC-BY-4.0.txt).
